@@ -1,67 +1,58 @@
-<p align="center"><img src="docs/logo.png" width="112" alt="Mashi logo"></p>
+<p align="center"><img src="docs/logo.png" width="96" alt="Mashi logo"></p>
 <h1 align="center">Mashi</h1>
 <p align="center"><b>Write notes and work things out on top of any app on your Mac.</b><br>Free, open source, and private. Made for students.</p>
 <p align="center">
-  <a href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip"><b>Download for Mac</b></a> ·
-  <a href="#windows-beta"><b>Windows beta</b></a> ·
-  <a href="https://notxnarayan.github.io/mashi/">Website</a> ·
-  <a href="#your-first-two-minutes">How to start</a> ·
-  <a href="#is-it-safe">Is it safe?</a> ·
-  <a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report or request</a>
+  <a href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip"><img src="docs/readme/button-mac.svg" height="46" alt="Download for Mac"></a>&nbsp;
+  <a href="#windows-beta"><img src="docs/readme/button-windows.svg" height="46" alt="Windows beta"></a>&nbsp;
+  <a href="https://notxnarayan.github.io/mashi/"><img src="docs/readme/button-website.svg" height="46" alt="Website"></a>
 </p>
 
-[![A laptop with handwritten maths on top of an online lesson. Click to watch the 60 second video.](docs/hero.jpg)](https://notxnarayan.github.io/mashi/mashi.mp4)
-<p align="center"><sub><a href="https://notxnarayan.github.io/mashi/mashi.mp4">Watch the 60 second video</a> (with sound)</sub></p>
+[![Write on any app. Handwritten maths appears on top of an online lesson. Click to watch the 60 second video.](docs/readme/hero.svg)](https://notxnarayan.github.io/mashi/mashi.mp4)
+<p align="center"><a href="https://notxnarayan.github.io/mashi/mashi.mp4">Watch the 60 second video</a> · <a href="#install">Install</a> · <a href="#your-first-two-minutes">How to start</a> · <a href="#is-it-safe">Is it safe?</a> · <a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report or request</a></p>
+
+<br>
 
 ## What is Mashi?
 
-You are on a study site and there is a sum to work out. Normally you look for paper, or open another app and lose your place.
+![There's a sum to work out. Look for paper, open another app, lose your place? Write it right there.](docs/readme/instead.svg)
 
 With Mashi you press three keys and write straight on the screen. Your website, PDF or spreadsheet stays where it is, and your notes sit on top of it. Press the keys again and the notes are hidden. They are still there when you come back.
 
-*Mashi* (മഷി) is the Malayalam word for ink. Say it "muh-shi".
+<br>
 
 ## What it can do
-
-### Write on anything
-
-Pens, pencil, brush, highlighter and more, over whatever is open. Here is a lesson being marked up, with the working beside it.
-
-![Highlighting a lesson and working out an integral beside it](docs/write.gif)
-
-<br>
 
 ### Every app keeps its own notes
 
 Your maths stays on the maths site and your physics stays on the PDF. Switch apps and the right notes come with you. Turn this on in Settings, under **Extras**.
 
-![A website, a PDF and a spreadsheet, each with its own notes](docs/apps.jpg)
+![A website, a PDF and a spreadsheet, each with its own notes](docs/readme/apps.svg)
 
 <br>
 
-### The pen writes while the mouse clicks
+### The pen writes. The mouse clicks.
 
 With a drawing tablet, the pen draws and your mouse still works the app underneath. You can work out a problem with one hand and choose the answer with the other.
 
 No tablet? Then the mouse or trackpad draws. Click the **arrow** on the strip when you want to use your apps, and any tool to draw again.
 
-![A problem worked out by pen and answered with the mouse](docs/mouse.jpg)
+![A problem worked out by pen and answered with the mouse](docs/readme/tablet.svg)
 
 <br>
 
-### A notebook when you need one
-
-Sometimes you need an empty page. Open one over your screen, make it any size, and add as many pages as you like.
-
-![A notebook page open over a lesson](docs/pages.jpg)
-
-<br>
-
-### Draw rough, hold still, and it is fixed
+### Draw it rough. Hold still. Done.
 
 Nobody draws a perfect circle with a mouse. Draw a shaky box, circle or arrow and **pause at the end without letting go**. It snaps into a clean one. You can switch this on or off in Settings, under **Extras**.
 
-![Rough shapes turning into clean ones](docs/shapes.gif)
+![Rough shapes turning into clean ones](docs/readme/shapes.svg)
+
+<br>
+
+### A notebook, when you need more room
+
+Sometimes you need an empty page. Open one over your screen, make it any size, and add as many pages as you like.
+
+![A white and a black notebook page being written on](docs/readme/notebook.svg)
 
 <br>
 
@@ -69,7 +60,7 @@ Nobody draws a perfect circle with a mouse. Draw a shaky box, circle or arrow an
 
 Change any key, build your own circle menus, and pick a plain or Liquid Glass look.
 
-![The Liquid Glass look over a picture of palms at night](docs/yours.jpg)
+![The same pen panel in three looks: plain, clear glass and thick glass](docs/readme/looks.png)
 
 **Also inside:** pen pressure, a laser pointer, a ruler, typed text, a lasso to move things, ink that fades by itself, and saving as a picture.
 
@@ -91,7 +82,7 @@ Intel Macs and older versions of macOS are not supported yet. On Windows? There 
 3. Double-click Mashi. The first time, your Mac will say it could not check the app. Click **Done**.
 4. Open **System Settings**, then **Privacy & Security**. Scroll down to the line about Mashi and click **Open Anyway**.
 
-![The three steps: click Done, open Privacy and Security, click Open Anyway](docs/install.png)
+![The three steps: click Done, open Privacy and Security, click Open Anyway](docs/readme/steps-mac.png)
 
 You only do this once.
 
@@ -116,6 +107,10 @@ Mashi for Windows is new and needs testers. It has the same tools as the Mac ver
 1. **[Download Mashi-Windows.zip](https://github.com/notxnarayan/mashi/releases/download/windows-0.1.0/Mashi-Windows.zip)**, right-click it and choose **Extract All**.
 2. Double-click **Mashi**. Windows will say it protected your PC, because the app is not signed.
 3. Click **More info**, then **Run anyway**. You only do this once.
+
+![The three steps: choose Extract All, click More info, click Run anyway](docs/readme/steps-windows.png)
+
+This is how it looks:
 
 ![Mashi on Windows, with a sum worked out beside a lesson](docs/windows.jpg)
 
@@ -229,3 +224,7 @@ If Mashi helps you, **give it a star** at the top of this page. It is free and i
 ## Licence
 
 [MIT](LICENSE): use it, change it and share it. The font, Baloo Chettan 2, is under the [SIL Open Font License](Source/Fonts/README.txt).
+
+<br>
+
+![Mashi, the Malayalam word for ink. Say it muh-shi.](docs/readme/end.svg)
