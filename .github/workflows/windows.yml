@@ -17,6 +17,21 @@ jobs:
         run: dotnet publish Windows/Mashi.csproj -c Release -o out/app
       - name: Build the self-test
         run: dotnet build Windows/Mashi.csproj -c Release -p:SelfTest=true -p:PublishSingleFile=false -o out/test
+      - name: Open the app people download
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $p = Start-Process out/app/Mashi.exe -PassThru
+          Start-Sleep 14
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $i.Save("$PWD\shots\00 download.png")
+          if ($p.HasExited) { "It closed by itself: $($p.ExitCode)"; exit 1 }
+          Stop-Process $p
+          if (Test-Path $env:APPDATA\Mashi\problems.txt) { Get-Content $env:APPDATA\Mashi\problems.txt; exit 1 }
+          if (-not (Test-Path $env:APPDATA\Mashi\settings.json)) { "No settings were written"; exit 1 }
       - name: Draw with it
         shell: pwsh
         run: |
