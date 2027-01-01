@@ -1,5 +1,19 @@
 # Changes
 
+## Windows 0.1.0 (beta)
+The first version for Windows 11, for testing.
+
+Added
+- All pens, shapes, erasers, the lasso, text, laser pointer and ruler from the Mac version
+- Pen pressure and tilt, the pen's side button, and the eraser end
+- The pen draws while the mouse clicks your apps
+- Board pages, circle menus, saving as PNG or PDF, and a separate drawing for each app
+- Glass panels that blur what is behind them, where Windows transparency is on
+
+Known limits
+- Not yet tested with a real pen or with more than one screen
+- The app is not signed, so Windows shows a warning the first time
+
 ## 1.7.1
 Changed
 - Darker, more neutral panels, with the blue kept for the chosen tool and the sliders
