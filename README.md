@@ -3,14 +3,14 @@
 <p align="center"><b>Write notes and work things out on top of any app on your Mac.</b><br>Free, open source, and private. Made for students.</p>
 <p align="center">
   <a href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip"><b>Download for Mac</b></a> ·
-  <a href="https://notxnarayan.github.io/mashi/">Website and video</a> ·
+  <a href="https://notxnarayan.github.io/mashi/">Website</a> ·
   <a href="#your-first-two-minutes">How to start</a> ·
   <a href="#is-it-safe">Is it safe?</a> ·
   <a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report or request</a>
 </p>
 
-[![A laptop with handwritten maths on top of an online lesson. Click to watch the 60 second video.](docs/hero.jpg)](https://notxnarayan.github.io/mashi/)
-<p align="center"><sub>Click the picture to watch the 60 second video.</sub></p>
+[![A laptop with handwritten maths on top of an online lesson. Click to watch the 60 second video.](docs/hero.jpg)](https://github.com/notxnarayan/mashi/blob/main/docs/mashi.mp4)
+<p align="center"><sub><a href="https://github.com/notxnarayan/mashi/blob/main/docs/mashi.mp4">Watch the 60 second video</a> (with sound)</sub></p>
 
 ## What is Mashi?
 
