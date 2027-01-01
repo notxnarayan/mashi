@@ -7,6 +7,12 @@ Fixed
 - Highlighter shapes lost the slanted tip
 - A pen left lying on the tablet could click or take the pointer while you scrolled with the trackpad
 
+## Windows 0.1.1 (beta)
+Fixed
+- Pencil and brush shapes lost their paper grain when they snapped into a clean shape
+- Snapped shapes came out stronger than the stroke they replaced when the pen was pressed lightly
+- Highlighter shapes lost the slanted tip
+
 ## Windows 0.1.0 (beta)
 The first version for Windows 11, for testing.
 

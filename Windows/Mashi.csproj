@@ -12,7 +12,7 @@
     <AssemblyName>Mashi</AssemblyName>
     <RootNamespace>Mashi</RootNamespace>
     <StartupObject>Mashi.Program</StartupObject>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Company>notxnarayan</Company>
     <Product>Mashi</Product>
     <Copyright>MIT licence</Copyright>
