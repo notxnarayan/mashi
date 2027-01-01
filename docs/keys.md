@@ -9,6 +9,9 @@ These are the default keys while Mashi is on. Every one can be changed in Settin
 | Key | What it does |
 |---|---|
 | <kbd>Control</kbd> <kbd>Option</kbd> <kbd>D</kbd> | Drawing on / off |
+| <kbd>Control</kbd> <kbd>Option</kbd> <kbd>M</kbd> | Pointer: use your apps, or go back to drawing |
+
+In Simple mode, tools that are not on the strip keep their keys off until you click the three dots.
 
 ## Pens
 

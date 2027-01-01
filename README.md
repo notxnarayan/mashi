@@ -32,7 +32,7 @@ Pens, pencil, brush, highlighter and more, over whatever is open. Here is a less
 
 ### Every app keeps its own notes
 
-Your maths stays on the maths site and your physics stays on the PDF. Switch apps and the right notes come with you. There is nothing to save or file.
+Your maths stays on the maths site and your physics stays on the PDF. Switch apps and the right notes come with you. Turn this on in Settings, under **Extras**.
 
 ![A website, a PDF and a spreadsheet, each with its own notes](docs/apps.jpg)
 
@@ -42,7 +42,7 @@ Your maths stays on the maths site and your physics stays on the PDF. Switch app
 
 With a drawing tablet, the pen draws and your mouse still works the app underneath. You can work out a problem with one hand and choose the answer with the other.
 
-No tablet? Then the mouse or trackpad draws.
+No tablet? Then the mouse or trackpad draws. Click the **arrow** on the strip when you want to use your apps, and any tool to draw again.
 
 ![A problem worked out by pen and answered with the mouse](docs/mouse.jpg)
 
@@ -58,7 +58,7 @@ Sometimes you need an empty page. Open one over your screen, make it any size, a
 
 ### Draw rough, hold still, and it is fixed
 
-Nobody draws a perfect circle with a mouse. Draw a shaky box, circle or arrow and **pause at the end without letting go**. It snaps into a clean one.
+Nobody draws a perfect circle with a mouse. Draw a shaky box, circle or arrow and **pause at the end without letting go**. It snaps into a clean one. You can switch this on or off in Settings, under **Extras**.
 
 ![Rough shapes turning into clean ones](docs/shapes.gif)
 
@@ -133,16 +133,17 @@ Only download Mashi from this page. If anything worries you, [ask me](https://gi
 
 ## Your first two minutes
 
-1. Open any website.
-2. Press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>D</kbd>. A thin strip of tools appears.
-3. Write something with your mouse, trackpad or pen.
-4. Draw a rough circle and **hold still** at the end. It becomes a clean one.
-5. Press <kbd>Z</kbd> to undo.
-6. Press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>D</kbd> again to hide everything and go back to work.
+1. Open Mashi. It asks what you will use it for. Pick **Study**, **Teaching** or **Drawing**.
+2. Click **Show me how** for a half-minute tutorial on your own screen. You can skip it and find it again in Settings.
+3. Write something on top of any website. Press <kbd>Z</kbd> to undo.
+4. Click the **arrow** on the strip to use your website again. Your notes stay where they are.
+5. Press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>D</kbd> to hide everything, and again to bring it back.
+
+Mashi starts in **Simple** mode with only a few tools. Click the **three dots** to see all of them, or choose **Full** in Settings, under **General**.
 
 ### Keys worth knowing
 
-These work while Mashi is on. All of them can be changed in Settings.
+These work while Mashi is on. In Simple mode, tools you can't see keep their keys off until you click the three dots. All keys can be changed in Settings.
 
 | Key | What it does | Key | What it does |
 |---|---|---|---|
@@ -161,7 +162,7 @@ See [all the keys](docs/keys.md).
 
 <details><summary><b>I can't type in my app any more</b></summary>
 
-Mashi is still on, so your keys choose tools. Press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>D</kbd> to go back to your app.
+Mashi is still on, so your keys choose tools. Click the **arrow** on the strip to keep your notes in sight, or press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>D</kbd> to hide them.
 </details>
 <details><summary><b>Do I need a drawing tablet?</b></summary>
 
