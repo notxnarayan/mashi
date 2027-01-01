@@ -1,5 +1,10 @@
 # Changes
 
+## 1.7.1
+Changed
+- Darker, more neutral panels, with the blue kept for the chosen tool and the sliders
+- Darker Liquid Glass without the blue tint
+
 ## 1.7.0
 Easier to start with, especially without a drawing tablet.
 
