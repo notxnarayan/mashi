@@ -1,0 +1,14 @@
+name: Something is wrong
+description: Mashi did something it should not
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened?, description: Your own words are fine. A picture or screen recording helps a lot. }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What were you doing just before?, placeholder: "1. I opened a PDF  2. I pressed Control Option D  3. ..." }
+  - type: input
+    attributes: { label: Which Mac and macOS?, placeholder: "MacBook Air M2, macOS 26.1" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: What do you draw with?, options: [Mouse or trackpad, Drawing tablet, Both] }
