@@ -3,6 +3,7 @@
 <p align="center"><b>Write notes and work things out on top of any app on your Mac.</b><br>Free, open source, and private. Made for students.</p>
 <p align="center">
   <a href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip"><b>Download for Mac</b></a> ·
+  <a href="#windows-beta"><b>Windows beta</b></a> ·
   <a href="https://notxnarayan.github.io/mashi/">Website</a> ·
   <a href="#your-first-two-minutes">How to start</a> ·
   <a href="#is-it-safe">Is it safe?</a> ·
@@ -81,7 +82,7 @@ Change any key, build your own circle menus, and pick a plain or Liquid Glass lo
 | macOS 26 or newer | Apple menu, **About This Mac**, look at **macOS** |
 | An Apple chip (M1 or newer) | Same window, look at **Chip** |
 
-Intel Macs and older versions of macOS are not supported yet. Windows is planned: [tell us if you want it](https://github.com/notxnarayan/mashi/issues).
+Intel Macs and older versions of macOS are not supported yet. On Windows? There is an early version to try: [Windows beta](#windows-beta).
 
 ## Install
 
@@ -108,6 +109,25 @@ The second line tells Homebrew that you trust this app. If your Homebrew says it
 Steps 3 and 4 above are still needed the first time.
 </details>
 
+## Windows beta
+
+Mashi for Windows is new and needs testers. It has the same tools as the Mac version, but it has only been tested on Windows 11 test machines so far, **not yet with a real pen**. Expect a few rough edges, and please [tell me about them](https://github.com/notxnarayan/mashi/issues/new/choose).
+
+1. **[Download Mashi-Windows.zip](https://github.com/notxnarayan/mashi/releases/download/windows-0.1.0/Mashi-Windows.zip)**, right-click it and choose **Extract All**.
+2. Double-click **Mashi**. Windows will say it protected your PC, because the app is not signed.
+3. Click **More info**, then **Run anyway**. You only do this once.
+
+![Mashi on Windows 11, with a circle menu open over a lesson](docs/windows.png)
+
+You need a 64-bit PC with Windows 11. It may run on Windows 10, but nobody has tried it yet. The keys are the same as on a Mac, except for the two that work everywhere:
+
+| | |
+|---|---|
+| Drawing on or off | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd> |
+| Pointer, to use your apps | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> |
+
+To remove it, click the cross on the strip and delete the file. Your notes are in `%AppData%\Mashi`.
+
 ## Is it safe?
 
 It is fair to ask. You found an app from someone you don't know, and your Mac is warning you about it.
@@ -118,7 +138,7 @@ It is fair to ask. You found an app from someone you don't know, and your Mac is
 
 | | |
 |---|---|
-| **All the code is public** | Everything Mashi does is in the [`Source`](Source) folder, for anyone to read. |
+| **All the code is public** | Everything Mashi does is in the [`Source`](Source) folder (Mac) and the [`Windows`](Windows) folder, for anyone to read. |
 | **It doesn't use the internet** | There is no networking code in it. No account, ads or tracking. |
 | **It can't see what you type** | Outside its own window it follows only the pen and the mouse. It never asks for Accessibility or Input Monitoring. |
 | **It never asks for your password** | The only password box you may see is your Mac's own, when you click Open Anyway. |
@@ -199,6 +219,8 @@ open Mashi.app
 ```
 
 You need Apple's command line tools (`xcode-select --install`) from Xcode 26 or newer. To change something, start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The Windows version is written in C# and draws with [SkiaSharp](https://github.com/mono/SkiaSharp). With the [.NET 10 SDK](https://dotnet.microsoft.com/download) installed, run `dotnet publish Windows -c Release` on a Windows PC.
 
 ## Help Mashi grow
 

@@ -8,7 +8,7 @@ body:
   - type: textarea
     attributes: { label: What were you doing just before?, placeholder: "1. I opened a PDF  2. I pressed Control Option D  3. ..." }
   - type: input
-    attributes: { label: Which Mac and macOS?, placeholder: "MacBook Air M2, macOS 26.1" }
+    attributes: { label: Which computer and system?, placeholder: "MacBook Air M2 with macOS 26.1, or a laptop with Windows 11 and its pen" }
     validations: { required: true }
   - type: dropdown
     attributes: { label: What do you draw with?, options: [Mouse or trackpad, Drawing tablet, Both] }
