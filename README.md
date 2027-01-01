@@ -1,0 +1,202 @@
+<p align="center"><img src="docs/logo.png" width="112" alt="Mashi logo"></p>
+<h1 align="center">Mashi</h1>
+<p align="center"><b>Write notes and work things out on top of any app on your Mac.</b><br>Free, open source, and private. Made for students.</p>
+<p align="center">
+  <a href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip"><b>Download for Mac</b></a> ·
+  <a href="https://notxnarayan.github.io/mashi/">Website and video</a> ·
+  <a href="#your-first-two-minutes">How to start</a> ·
+  <a href="#is-it-safe">Is it safe?</a> ·
+  <a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report or request</a>
+</p>
+
+[![A laptop with handwritten maths on top of an online lesson. Click to watch the 60 second video.](docs/hero.jpg)](https://notxnarayan.github.io/mashi/)
+<p align="center"><sub>Click the picture to watch the 60 second video.</sub></p>
+
+## What is Mashi?
+
+You are on a study site and there is a sum to work out. Normally you look for paper, or open another app and lose your place.
+
+With Mashi you press three keys and write straight on the screen. Your website, PDF or spreadsheet stays where it is, and your notes sit on top of it. Press the keys again and the notes are hidden. They are still there when you come back.
+
+*Mashi* (മഷി) is the Malayalam word for ink. Say it "muh-shi".
+
+## What it can do
+
+### Write on anything
+
+Pens, pencil, brush, highlighter and more, over whatever is open. Here is a lesson being marked up, with the working beside it.
+
+![Highlighting a lesson and working out an integral beside it](docs/write.gif)
+
+<br>
+
+### Every app keeps its own notes
+
+Your maths stays on the maths site and your physics stays on the PDF. Switch apps and the right notes come with you. There is nothing to save or file.
+
+![A website, a PDF and a spreadsheet, each with its own notes](docs/apps.jpg)
+
+<br>
+
+### The pen writes while the mouse clicks
+
+With a drawing tablet, the pen draws and your mouse still works the app underneath. You can work out a problem with one hand and choose the answer with the other.
+
+No tablet? Then the mouse or trackpad draws.
+
+![A problem worked out by pen and answered with the mouse](docs/mouse.jpg)
+
+<br>
+
+### A notebook when you need one
+
+Sometimes you need an empty page. Open one over your screen, make it any size, and add as many pages as you like.
+
+![A notebook page open over a lesson](docs/pages.jpg)
+
+<br>
+
+### Draw rough, hold still, and it is fixed
+
+Nobody draws a perfect circle with a mouse. Draw a shaky box, circle or arrow and **pause at the end without letting go**. It snaps into a clean one.
+
+![Rough shapes turning into clean ones](docs/shapes.gif)
+
+<br>
+
+### Make it yours
+
+Change any key, build your own circle menus, and pick a plain or Liquid Glass look.
+
+![The Liquid Glass look over a picture of palms at night](docs/yours.jpg)
+
+**Also inside:** pen pressure, a laser pointer, a ruler, typed text, a lasso to move things, ink that fades by itself, and saving as a picture.
+
+<br>
+
+## Will it work on my Mac?
+
+| You need | How to check |
+|---|---|
+| macOS 26 or newer | Apple menu, **About This Mac**, look at **macOS** |
+| An Apple chip (M1 or newer) | Same window, look at **Chip** |
+
+Intel Macs and older versions of macOS are not supported yet. Windows is planned: [tell us if you want it](https://github.com/notxnarayan/mashi/issues).
+
+## Install
+
+1. **[Download Mashi.zip](https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip)** and double-click it to unpack it.
+2. Drag **Mashi** into your **Applications** folder.
+3. Double-click Mashi. The first time, your Mac will say it could not check the app. Click **Done**.
+4. Open **System Settings**, then **Privacy & Security**. Scroll down to the line about Mashi and click **Open Anyway**.
+
+![The three steps: click Done, open Privacy and Security, click Open Anyway](docs/install.png)
+
+You only do this once.
+
+Not sure about that warning? Read the next part first.
+
+<details><summary>Install with Homebrew</summary>
+
+```bash
+brew install --cask notxnarayan/tap/mashi
+```
+Steps 3 and 4 above are still needed the first time.
+</details>
+
+## Is it safe?
+
+It is fair to ask. You found an app from someone you don't know, and your Mac is warning you about it.
+
+**Who makes it.** I'm one person making a tool I wanted for my own studying. I'm not a company. Apple charges developers $99 a year to remove that warning, and I haven't paid it for a free app. The warning means Apple hasn't checked Mashi. It does not mean something bad was found.
+
+**You don't have to take my word for it:**
+
+| | |
+|---|---|
+| **All the code is public** | Everything Mashi does is in the [`Source`](Source) folder, for anyone to read. |
+| **It doesn't use the internet** | There is no networking code in it. No account, ads or tracking. |
+| **It can't see what you type** | Outside its own window it follows only the pen and the mouse. It never asks for Accessibility or Input Monitoring. |
+| **It never asks for your password** | The only password box you may see is your Mac's own, when you click Open Anyway. |
+| **Your notes stay with you** | They are kept in one folder on your Mac, and you can delete it. |
+
+**Three ways to check it yourself**
+1. Upload `Mashi.zip` to [VirusTotal](https://www.virustotal.com), which scans a file with many antivirus programs at once.
+2. Compare your download with the fingerprint (SHA-256) on the [release page](https://github.com/notxnarayan/mashi/releases/latest). In Terminal: `shasum -a 256 ~/Downloads/Mashi.zip`
+3. Skip the download and [build it from the code](#build-it-yourself).
+
+Only download Mashi from this page. If anything worries you, [ask me](https://github.com/notxnarayan/mashi/issues/new/choose). If you still aren't comfortable, don't install it. That's a good habit.
+
+## Your first two minutes
+
+1. Open any website.
+2. Press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>D</kbd>. A thin strip of tools appears.
+3. Write something with your mouse, trackpad or pen.
+4. Draw a rough circle and **hold still** at the end. It becomes a clean one.
+5. Press <kbd>Z</kbd> to undo.
+6. Press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>D</kbd> again to hide everything and go back to work.
+
+### Keys worth knowing
+
+These work while Mashi is on. All of them can be changed in Settings.
+
+| Key | What it does | Key | What it does |
+|---|---|---|---|
+| <kbd>P</kbd> | Pen | <kbd>Z</kbd> | Undo |
+| <kbd>N</kbd> | Pencil | <kbd>Shift</kbd> <kbd>Z</kbd> | Redo |
+| <kbd>H</kbd> | Highlighter | <kbd>C</kbd> | Clear |
+| <kbd>E</kbd> | Eraser | <kbd>1</kbd> to <kbd>6</kbd> | Colours |
+| <kbd>V</kbd> | Lasso | <kbd>[</kbd> <kbd>]</kbd> | Thinner, thicker |
+| <kbd>A</kbd> | Arrow | <kbd>K</kbd> | Notebook page |
+| <kbd>R</kbd> | Rectangle | <kbd>Q</kbd> | Circle menu |
+| <kbd>Shift</kbd> <kbd>L</kbd> | Laser pointer | <kbd>,</kbd> | Settings |
+
+## Questions
+
+<details><summary><b>I can't type in my app any more</b></summary>
+
+Mashi is still on, so your keys choose tools. Press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>D</kbd> to go back to your app.
+</details>
+<details><summary><b>Do I need a drawing tablet?</b></summary>
+
+No. A mouse or trackpad works. A tablet adds pen pressure. Mashi notices one by itself.
+</details>
+<details><summary><b>Where are my notes kept? Does anything go online?</b></summary>
+
+Only on your Mac, in <code>~/Library/Application Support/Mashi</code>. Mashi has no account, no ads and no tracking, and contains no code that uses the internet.
+</details>
+<details><summary><b>Why does it ask for Screen Recording?</b></summary>
+
+Only when you save a picture that includes the app behind your notes. You can say no and everything else still works.
+</details>
+<details><summary><b>How do I remove it?</b></summary>
+
+Quit Mashi and drag it to the Bin. To remove your notes too, delete the folder above.
+</details>
+
+## Found a problem or want something?
+
+[Open an issue](https://github.com/notxnarayan/mashi/issues/new/choose). You don't need to know any code. Say what happened in your own words. I read every one and fix problems as soon as I can.
+
+For questions, or to show what you made, use [Discussions](https://github.com/notxnarayan/mashi/discussions).
+
+## Build it yourself
+
+Mashi is written in Swift, with AppKit, SwiftUI and Apple's own Liquid Glass. It uses no other packages.
+
+```bash
+git clone https://github.com/notxnarayan/mashi.git
+cd mashi
+./Source/build.sh
+open Mashi.app
+```
+
+You need Apple's command line tools (`xcode-select --install`) from Xcode 26 or newer. To change something, start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Help Mashi grow
+
+If Mashi helps you, **give it a star** at the top of this page. It is free and it is how other students find it.
+
+## Licence
+
+[MIT](LICENSE): use it, change it and share it. The font, Baloo Chettan 2, is under the [SIL Open Font License](Source/Fonts/README.txt).
