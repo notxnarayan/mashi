@@ -268,7 +268,7 @@ extension SelfTest {
             st.s.hubLook = Look(); st.s.settingsLook = l; pump(0.4); live("look-set-\(i)", only: a.settingsWindow, clear: false); check("Settings in \(l.style.title) leaves the hub plain", same(at(a.strip, "x", 22, 43), s))
             st.s.hubLook = l; st.s.settingsLook = Look(); pump(0.4); live("look-hub-\(i)", only: a.strip, clear: false); check("and the other way round", same(at(a.settingsWindow!, "x", 120, 500), p))
         }
-        var q = Look(); q.opacity = 0.8; q.style = .clear; check("plain and glass each keep their own opacity", q.opacity == 0.6 && { q.opacity = 0.3; q.style = .plain; return q.opacity == 0.8 }() && Look(solid: 0.1).opacity == 0.75)
+        var q = Look(); q.opacity = 0.8; q.style = .clear; check("plain and glass each keep their own opacity", q.opacity == 0.7 && { q.opacity = 0.3; q.style = .plain; return q.opacity == 0.8 }() && Look(solid: 0.1).opacity == 0.75)
         // The real button
         st.s.hubLook = Look(style: .thick, dark: 0.5); st.advanced = true; a.settingsWindow?.contentView = a.settingsPage(.general); pump(0.5); live("look-page", only: a.settingsWindow, clear: false)
         func press(_ x: CGFloat, _ y: CGFloat) { let w = a.settingsWindow!; drag(w, CGPoint(x: x, y: w.frame.height - y), CGPoint(x: x, y: w.frame.height - y), wait: 0.05); pump(0.3) }

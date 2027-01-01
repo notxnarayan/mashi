@@ -193,7 +193,7 @@ enum LookStyle: String, Codable, CaseIterable { case plain, clear, thick
     var title: String { switch self { case .plain: "Plain"; case .clear: "Clear glass"; case .thick: "Thick glass" } } }
 /// What a surface is made of. Plain and glass each remember how dark they were.
 struct Look: Codable, Equatable {
-    var style = LookStyle.plain, solid = 0.92, dark = 0.6
+    var style = LookStyle.plain, solid = 0.94, dark = 0.7
     var range: ClosedRange<Double> { style == .plain ? 0.75...1 : 0.2...1 }      // below this, text over a busy page cannot be read
     var opacity: Double {
         get { min(range.upperBound, max(range.lowerBound, style == .plain ? solid : dark)) }

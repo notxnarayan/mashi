@@ -6,14 +6,14 @@ typealias Local = SwiftUI.State
 // MARK: Materials
 
 enum Tone {
-    /// The logo's own colours: its tile, the sides of its letter, and its pointer.
-    static let night = Color(.sRGB, red: 0x12 / 255, green: 0x18 / 255, blue: 0x1E / 255), steel = Color(.sRGB, red: 0x3A / 255, green: 0x7F / 255, blue: 0xA0 / 255), sky = Color(.sRGB, red: 0x86 / 255, green: 0xC0 / 255, blue: 0xDA / 255)
+    /// Near black, with the logo's blue kept for what is chosen and for the sliders. Everything else is neutral, so glass can show through it.
+    static let night = Color(.sRGB, red: 0x0B / 255, green: 0x0D / 255, blue: 0x0F / 255), steel = Color(.sRGB, red: 0x3C / 255, green: 0x62 / 255, blue: 0x75 / 255), sky = Color(.sRGB, red: 0x94 / 255, green: 0xB3 / 255, blue: 0xC1 / 255)
     static let plate = night
-    static let text = Color(.sRGB, red: 0.93, green: 0.95, blue: 0.965)
-    static let soft = Color(.sRGB, red: 0.69, green: 0.77, blue: 0.82)
-    static let line = sky.opacity(0.17)
-    static let lift = steel.opacity(0.5)
-    static let faint = sky.opacity(0.08)
+    static let text = Color(white: 0.94)
+    static let soft = Color(.sRGB, red: 0.70, green: 0.72, blue: 0.735)
+    static let line = Color.white.opacity(0.11)
+    static let lift = steel.opacity(0.55)
+    static let faint = Color.white.opacity(0.065)
 }
 extension Color { init(_ c: RGB) { self.init(.sRGB, red: c.r, green: c.g, blue: c.b) } }
 
@@ -32,13 +32,13 @@ struct Plate<S: InsettableShape>: ViewModifier {
                 else {
                     // The darkness stops short of the rim, so the glass keeps its bright edge.
                     Tone.night.opacity(l.opacity).mask(shape.inset(by: 1.5).blur(radius: 0.7)).allowsHitTesting(false)
-                        .glassEffect(l.style == .clear ? Glass.clear : Glass.regular.tint(Tone.night.opacity(0.8)), in: shape)
+                        .glassEffect(l.style == .clear ? Glass.clear : Glass.regular.tint(Tone.night.opacity(0.88)), in: shape)
                 }
             }
             .overlay {
                 if l.style == .plain {
                     ZStack {
-                        shape.strokeBorder(Tone.sky.opacity(0.3), lineWidth: 1)
+                        shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
                         shape.inset(by: 1).strokeBorder(Color.white.opacity(0.045), lineWidth: 1)
                     }.allowsHitTesting(false)
                 }
@@ -55,8 +55,8 @@ struct PlateButton: ButtonStyle {
         @Environment(\.isEnabled) private var enabled
         var body: some View {
             c.label.font(.mashi(12)).lineLimit(1).padding(.horizontal, 11).frame(minHeight: 24)
-                .background(Capsule().fill(Tone.sky.opacity(c.isPressed ? 0.3 : over && enabled ? 0.2 : 0.1)))
-                .overlay(Capsule().strokeBorder(Tone.sky.opacity(0.22), lineWidth: 1))
+                .background(Capsule().fill(Color.white.opacity(c.isPressed ? 0.2 : over && enabled ? 0.14 : 0.075)))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.13), lineWidth: 1))
                 .contentShape(Capsule()).opacity(enabled ? 1 : 0.35)
                 .animation(.easeOut(duration: 0.12), value: over).animation(.easeOut(duration: 0.1), value: c.isPressed)
                 .onHover { over = $0 }
@@ -299,7 +299,7 @@ struct Choice<T: Hashable>: View {
                 }
             }
         }
-        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Tone.sky.opacity(0.09)))
+        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.white.opacity(0.07)))
         .opacity(enabled ? 1 : 0.4).animation(.easeOut(duration: 0.14), value: value)
     }
     private struct Plainly: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.opacity(c.isPressed ? 0.6 : 1) } }
