@@ -517,6 +517,11 @@ final class AppState: ObservableObject {
     @Published var moreOpen = false        // the whole strip, for now
     @Published var advanced = false        // the rest of the General page
     var compact: Bool { s.simple && !moreOpen }
+    /// The words by the strip, both that drawing is on and the tips.
+    var suggestions: Bool {
+        get { s.onNote || s.hints }
+        set { var n = s; n.onNote = newValue; n.hints = newValue; s = n }
+    }
     private var clicks: [String: Int] = [:]
     /// A tool clicked for the third time has a key worth knowing. Said once for each.
     func clicked(_ a: Action) -> String? {

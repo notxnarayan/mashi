@@ -19,7 +19,7 @@ struct SettingsView: View {
         Hit(name: "Simple or full strip", tab: .general, words: "tools more"), Hit(name: "Tutorial", tab: .general, words: "help learn"), Hit(name: "Starting setups", tab: .general, words: "study teaching drawing"),
         Hit(name: "Hub position", tab: .general), Hit(name: "Hub size", tab: .general, words: "large small"), Hit(name: "Mouse and trackpad draw", tab: .general), Hit(name: "Open at login", tab: .general, words: "start"),
         Hit(name: "Looks and glass", tab: .general, deep: true, words: "opacity liquid clear thick plain"), Hit(name: "Icons grow", tab: .general, deep: true, words: "dock wave"),
-        Hit(name: "Drawing is on note", tab: .general, deep: true, words: "label"), Hit(name: "Shortcut tips", tab: .general, deep: true, words: "hint"), Hit(name: "Free the keyboard", tab: .general, deep: true, words: "typing"),
+        Hit(name: "Suggestions by the strip", tab: .general, words: "hints tips label note drawing is on"), Hit(name: "Free the keyboard", tab: .general, deep: true, words: "typing"),
         Hit(name: "Pen pressure", tab: .pressure, words: "curve firm"), Hit(name: "Pen buttons", tab: .pressure, words: "tablet"), Hit(name: "Tilt", tab: .pressure), Hit(name: "Circle menus", tab: .rings, words: "ring"),
         Hit(name: "Clean shapes", tab: .extras, words: "snap circle line hold"), Hit(name: "Borrow a tool", tab: .extras, words: "hold key"), Hit(name: "Lighter autosave", tab: .extras),
         Hit(name: "Drawing for each app", tab: .extras, words: "separate"), Hit(name: "Saved pens", tab: .extras, words: "favourite")]
@@ -424,6 +424,8 @@ struct GeneralTab: View {
             if state.s.simple { row("Chosen for") { Choice(options: Setup.allCases.map { ($0, $0.title) }, value: $state.s.setup) } }
             row("Hub position") { Choice(options: StripPosition.allCases.map { ($0, $0.title) }, value: $state.s.position) }
             row("Hub size") { Choice(options: [(false, "Small"), (true, "Large")], value: $state.s.largeStrip) }
+            Tick(title: "Show suggestions by the strip", on: $state.suggestions)
+            note("Small words that say when drawing is on and which key does the same as a click.")
             Tick(title: "Let the mouse and trackpad draw too", on: Binding { state.s.mouseDraws } set: { state.s.mouseDraws = $0; state.s.mouseChosen = true })
             note("Off: a tablet's pen draws and the mouse keeps clicking your apps.")
             Tick(title: "Open Mashi when I log in", on: Binding { login } set: { on in
@@ -447,8 +449,6 @@ struct GeneralTab: View {
                         .plateButton().disabled(state.s.settingsLook == state.s.hubLook).named("Gives Settings the hub's look")
                 }.padding(.leading, 6).padding(.trailing, 4)
                 Tick(title: "Icons grow under the pointer, like the Dock", on: $state.s.wave)
-                Tick(title: "Say by the strip that drawing is on", on: $state.s.onNote)
-                Tick(title: "Show a tool's shortcut after a few clicks", on: $state.s.hints)
                 Tick(title: "Free the keyboard when I go to an app", on: $state.s.freeKeysOnClick)
                 note("Single-key shortcuts pause so you can type. They return when the pen comes near the tablet. Spotlight and Siri always get the keyboard.")
             }

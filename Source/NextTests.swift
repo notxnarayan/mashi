@@ -272,7 +272,10 @@ extension SelfTest {
         // The real button
         st.s.hubLook = Look(style: .thick, dark: 0.5); st.advanced = true; a.settingsWindow?.contentView = a.settingsPage(.general); pump(0.5); live("look-page", only: a.settingsWindow, clear: false)
         func press(_ x: CGFloat, _ y: CGFloat) { let w = a.settingsWindow!; drag(w, CGPoint(x: x, y: w.frame.height - y), CGPoint(x: x, y: w.frame.height - y), wait: 0.05); pump(0.3) }
-        let before = st.s.settingsLook; for y in stride(from: CGFloat(540), to: 620, by: 6) where st.s.settingsLook == before { press(790, y) }
+        // It is further down the page than the window is tall.
+        func roll(_ v: NSView) -> NSScrollView? { (v as? NSScrollView) ?? v.subviews.lazy.compactMap { roll($0) }.first }
+        if let r = roll(a.settingsWindow!.contentView!) { r.contentView.scroll(to: CGPoint(x: 0, y: 120)); r.reflectScrolledClipView(r.contentView); pump(0.3) } else { check("the page scrolls", false) }
+        let before = st.s.settingsLook; for y in stride(from: CGFloat(482), to: 562, by: 6) where st.s.settingsLook == before { press(790, y) }
         check("the button makes both the same (\(st.s.settingsLook.style.title))", st.s.settingsLook == st.s.hubLook && st.s.hubLook == Look(style: .thick, dark: 0.5))
         let kept = Settings.read(try! JSONEncoder().encode(st.s)); check("both are remembered", kept?.hubLook == st.s.hubLook && kept?.settingsLook == st.s.settingsLook)
         var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as! [String: Any]; old["hubLook"] = nil; old["settingsLook"] = nil; old["glass"] = "clear"; old["glassOpacity"] = 0.6; let n14 = Settings.read(try! JSONSerialization.data(withJSONObject: old)); check("settings from 1.4 start plain", n14?.hubLook == Look() && n14?.settingsLook == Look())

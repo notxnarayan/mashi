@@ -38,7 +38,9 @@ extension SelfTest {
         a.tip = nil; tap(.act(.tool(.lasso))); check("and never again", a.tip == nil)
         for p in StripPosition.allCases { st.s.position = p; st.s.simple = true; pump(0.3); st.flyout = .pens; pump(0.5); let n = a.noteBar?.frame ?? .zero, f = a.flyouts[.pens]!.frame
             check("the note lies over nothing, \(p)", !n.intersects(f) && !n.intersects(w.frame)); st.flyout = nil; pump(0.3) }
-        st.s.position = .middle; st.s.onNote = false; pump(0.3); check("the note can be off", a.noteBar == nil); st.s.onNote = true
+        st.s.position = .middle; st.suggestions = false; pump(0.3); check("one switch turns the words off", a.noteBar == nil && !st.suggestions)
+        st.s.hinted = []; for _ in 0..<4 { tap(.act(.point)) }; check("and the tips, and the pointer's words", a.tip == nil && a.noteBar == nil)
+        st.pointing = false; st.suggestions = true; pump(0.3); check("and on again", a.noteBar != nil)
         // Tutorial
         st.s.snapShapes = false; st.s.keys = Action.defaults; a.startTour(); pump(0.5); let t = Tour.shared; live("tour-1", only: a.help, clear: false)
         check("the tutorial opens", t.step == .write && a.help != nil && st.s.welcomed)
