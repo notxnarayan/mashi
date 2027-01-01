@@ -1,5 +1,20 @@
 # Changes
 
+## 1.7.0
+Easier to start with, especially without a drawing tablet.
+
+Added
+- Pointer tool: click the arrow to use your apps while your notes stay on screen
+- Simple mode, with a few tools first and the rest behind the three dots
+- Starting setups for study, teaching and drawing
+- A half-minute tutorial when you first open Mashi, also in Settings and the menu bar
+- Shortcut tips, and a small label that says when drawing is on
+- Search in Settings
+
+Changed
+- The app now uses the colours of the logo
+- Less used options in General moved under Advanced
+
 ## 1.6.0
 The first public version.
 - Write on top of any app with pens, highlighter, shapes, text, laser and ruler
