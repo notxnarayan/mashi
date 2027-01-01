@@ -112,7 +112,7 @@ Steps 3 and 4 above are still needed the first time.
 
 It is fair to ask. You found an app from someone you don't know, and your Mac is warning you about it.
 
-**Who makes it.** I'm one person making a tool I wanted for my own studying. I'm not a company. Apple charges developers $99 a year to remove that warning, and I haven't paid it for a free app. The warning means Apple hasn't checked Mashi. It does not mean something bad was found.
+**Who makes it.** I'm one person making a tool I wanted for my own studying. I'm not a company. I had help from AI tools along the way, with the code and with this page. Apple charges developers $99 a year to remove that warning, and I haven't paid it for a free app. The warning means Apple hasn't checked Mashi. It does not mean something bad was found.
 
 **You don't have to take my word for it:**
 
