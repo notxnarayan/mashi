@@ -44,6 +44,24 @@ public static class Tests {
     public static async void Run(string to) {
         folder = to; Directory.CreateDirectory(folder); try { await All(); } catch (Exception e) { Check("finished without stopping", false, e); } log.Add(bad == 0 ? "All good" : bad + " failed"); Save(); C.Quit(); Environment.Exit(bad == 0 ? 0 : 1);
     }
+    /// A rough shape, held still, becomes a clean one drawn by the same pen.
+    static async Task Tidy() {
+        var s = App.S; var sh = C.Sheets[0]; var tool = s.Tool; bool snap = s.SnapShapes; sh.Page.Items.Clear(); sh.Rebuild();
+        static IEnumerable<SKPoint> Along(params (double X, double Y)[] v) { for (int i = 1; i < v.Length; i++) for (int j = 0; j <= 24; j++) { double t = j / 24.0; yield return new((float)(v[i - 1].X + (v[i].X - v[i - 1].X) * t + Math.Sin(j * 0.9) * 1.2), (float)(v[i - 1].Y + (v[i].Y - v[i - 1].Y) * t + Math.Cos(j * 0.7) * 1.2)); } }
+        async Task<Item> Rest(IEnumerable<SKPoint> p, bool tidy = true) { s.SnapShapes = tidy; int was = sh.Page.Items.Count; bool f = true; foreach (var q in p) { if (f) sh.Begin(q, 0.5f, true, false, false, 0); else sh.Move(q, 0.5f, 0); f = false; } if (tidy) await Task.Delay(620); sh.End(); return sh.Page.Items.Count == was + 1 ? sh.Page.Items[^1] : null; }
+        static (double Ink, double Grain) Look(Item i) {
+            var b = i.Bounds; using var m = new SKBitmap(new SKImageInfo((int)b.Width + 2, (int)b.Height + 2, SKColorType.Bgra8888, SKAlphaType.Premul)); using (var c = new SKCanvas(m)) { c.Clear(); c.Translate(-b.Left, -b.Top); i.Draw(c, b); }
+            var v = m.Pixels.Select(p => p.Alpha / 255.0).Where(a => a > 0.02).ToList(); double e = v.Average(); return (e, Math.Sqrt(v.Average(a => (a - e) * (a - e))));
+        }
+        int row = 0; foreach (var k in new[] { PenKind.Pencil, PenKind.Brush, PenKind.Highlighter, PenKind.Pen }) {
+            s.Tool = Tool.Of(k); double y = 130 + 140 * row++; IEnumerable<SKPoint> Ring(double x) => Round(x, y, 48).Select(q => new SKPoint((float)q.Item1, (float)q.Item2));
+            var rough = await Rest(Ring(190), false); var all = new Dictionary<string, Item> { ["circle"] = await Rest(Ring(310)), ["box"] = await Rest(Along((390, y - 45), (510, y - 45), (510, y + 45), (390, y + 45), (390, y - 43))), ["triangle"] = await Rest(Along((560, y + 45), (680, y + 45), (620, y - 45), (562, y + 43))), ["line"] = await Rest(Along((720, y + 30), (840, y - 30))), ["arrow"] = await Rest(Along((870, y + 35), (985, y - 15), (950, y - 27), (980, y - 13), (963, y + 22))) };
+            var odd = all.Where(x => x.Value == null || k == PenKind.Pen != (x.Value.Kind == ItemKind.Shape) || x.Value.Kind == ItemKind.Ink && (x.Value.Style.Texture != rough.Style.Texture || x.Value.Style.Nib != rough.Style.Nib || x.Value.Style.Opacity != rough.Style.Opacity || x.Value.S.Select(q => q.R).Distinct().Count() != 1)).Select(x => x.Key + (x.Value == null ? " missing" : " " + x.Value.Kind)).ToList();
+            Check(k + ": clean shapes keep the pen", odd.Count == 0, string.Join(", ", odd)); if (all["circle"] == null) continue;
+            var (i0, g0) = Look(rough); var (i1, g1) = Look(all["circle"]); Check(k + ": as strong and as grainy as the rough stroke", Math.Abs(i0 - i1) < 0.07 && Math.Abs(g0 - g1) < 0.06, $"{i1:0.00} {g1:0.00}, was {i0:0.00} {g0:0.00}");
+        }
+        await Shot("clean shapes"); s.Tool = tool; s.SnapShapes = snap; C.Tell();
+    }
     static async Task All() {
         log.Add(Environment.OSVersion + " screen " + C.Home.Area.Width + "x" + C.Home.Area.Height + " at " + C.Home.Scale + ", card " + Card + ", glass " + Glass.On); int clicks = 0;
         var under = new Window { Title = "Lesson", WindowState = WindowState.Maximized, Background = new LinearGradientBrush(Color.FromRgb(246, 246, 242), Color.FromRgb(206, 222, 230), 35) }; var canvas = new Canvas(); under.Content = canvas; void Put(UIElement e, double x, double y) { Canvas.SetLeft(e, x); Canvas.SetTop(e, y); canvas.Children.Add(e); }
@@ -83,6 +101,7 @@ public static class Tests {
         C.Welcome(); await Shot("welcome"); C.StartTour(); await Shot("tutorial"); await Drag(At(Enumerable.Range(0, 30).Select(i => (330 + i * 5.0, 660 + Math.Sin(i * 0.6) * 12)))); Check("tutorial sees writing", Tour.Step == 2, Tour.Step); await Drag(At(Round(700, 620, 45)), 650); Check("tutorial sees the circle", Tour.Step == 3, Tour.Step); await Key('D', true, true); await Key('D', true, true); Check("tutorial finishes", Tour.Step == 5, Tour.Step); C.CloseHelp();
         foreach (var l in new[] { LookStyle.Clear, LookStyle.Plain }) { s.HubLook.Style = l; C.Tell(); C.StripTap("pens"); await Shot("look " + l); C.CloseFlyout(); } s.HubLook.Style = LookStyle.Thick; C.Tell(); s.Simple = false; C.SetMore(false); await Shot("full strip"); s.Simple = true; C.SetMore(false);
 
+        await Tidy();
         // A page with a great deal on it still keeps up.
         var rnd = new Random(4); for (int i = 0; i < 400; i++) { var bld = new StrokeBuilder(new() { Color = 0x2F62C9 }, 4, 0.5, 0, 0.3); float x = rnd.Next(300, 900), y = rnd.Next(80, 660); for (int j = 0; j < 60; j++) bld.Add(new(x += rnd.Next(-3, 5), y += rnd.Next(-4, 5)), 0.6f); bld.Finish(); sheet().Page.Items.Add(Item.OfInk(bld.Style, bld.Samples)); } sheet().Rebuild(); sheet().Begin(new(330, 300), 0.6f, false, false, false, 0); var w = Stopwatch.StartNew(); double worst = 0; for (int i = 0; i < 300; i++) { double t = w.Elapsed.TotalMilliseconds; sheet().Move(new(330 + i * 1.5f, 300 + MathF.Sin(i * 0.1f) * 60), 0.6f, 0); worst = Math.Max(worst, w.Elapsed.TotalMilliseconds - t); } sheet().End(); double each = w.Elapsed.TotalMilliseconds / 300; Check("quick on a full page", each < 8, $"{each:0.00} ms each, worst {worst:0.0}");
         int items = n(); var bytes = typeof(Conductor).GetMethod("SaveNow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); bytes.Invoke(C, null); var back = Session.Read(); var got = back.Screens.Values.Max(v => v.Glass.Items.Count); Check("drawings come back from disk", got == items && back.Board.Count == 2, $"{got} of {items}"); Check("no errors were written", !File.Exists(Path.Combine(Settings.Folder, "problems.txt"))); if (File.Exists(Path.Combine(Settings.Folder, "problems.txt"))) log.Add(File.ReadAllText(Path.Combine(Settings.Folder, "problems.txt")));

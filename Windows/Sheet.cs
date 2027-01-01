@@ -83,7 +83,7 @@ public class Sheet {
         if (seen) {
             c.Save(); c.Concat(in m); if (!rubs && live is StrokeBuilder b) Ink.Draw(c, b.All, b.Style, clip);
             foreach (var f in fades) { float k = f.Now; if (k <= 0) continue; var st = f.Style.Copy(); st.Opacity *= k; Ink.Draw(c, f.S, st, clip); }
-            if (live is Shaped z) ShapeInk.Draw(c, z.Kind, z.Look, z.A, z.B, z.T, clip);
+            if (live is Shaped z) { if (z.Snapped) z.Made.Draw(c, clip); else ShapeInk.Draw(c, z.Kind, z.Look, z.A, z.B, z.T, clip); }
             if (lifted && carried != null) { var t = move; c.Concat(in t); c.DrawImage(carried, carriedAt, new SKSamplingOptions(SKFilterMode.Linear)); }
             c.Restore();
         }
@@ -128,14 +128,14 @@ public class Sheet {
         if (fades.Count > 0) { foreach (var f in fades) if (now - f.From > f.After - 0.05) Redraw(OnView(f.Box)); fades.RemoveAll(f => f.Now <= 0); more = true; }
         if (trail != null && live is StrokeBuilder b && !b.Style.Erases) {
             more = true;
-            if (now - rest.Since > 0.42) { rest.Since = double.MaxValue; if (Snap.Read(trail) is { } f) { float wide = b.All.Count > 0 ? b.All.Average(s => s.R) * 2 : 4; Redraw(OnView(Ink.Bounds(b.All))); live = new Shaped { Kind = f.Kind, A = f.A, B = f.B, T = f.T, From = rest.At, Snapped = true, Look = new() { Color = b.Style.Color, Opacity = b.Style.Opacity, Size = Math.Clamp(wide, 1, 60) } }; trail = null; Redraw(OnView(((Shaped)live).Box)); } }
+            if (now - rest.Since > 0.42) { rest.Since = double.MaxValue; if (Snap.Read(trail) is { } f) { Redraw(OnView(Ink.Bounds(b.All))); live = new Shaped { Kind = f.Kind, A = f.A, B = f.B, T = f.T, From = rest.At, By = new(b.All, b.Style) }; ((Shaped)live).Make(); trail = null; Redraw(OnView(((Shaped)live).Box)); } }
         }
         Flush(); if (!more) clock.Stop();
     }
 
     // Drawing
 
-    class Shaped { public ShapeKind Kind; public ShapeLook Look; public SKPoint A, B, From; public SKMatrix T = SKMatrix.Identity; public bool Snapped; public SKRect Box => T.MapRect(ShapeInk.Bounds(Kind, Look, A, B)); }
+    class Shaped { public ShapeKind Kind; public ShapeLook Look; public SKPoint A, B, From; public SKMatrix T = SKMatrix.Identity; public Tidied By; public Item Made; public bool Snapped => By != null; public void Make() => Made = By.Made(Kind, A, B, T); public SKRect Box => Snapped ? Made.Bounds : T.MapRect(ShapeInk.Bounds(Kind, Look, A, B)); }
     object live; bool byPen; Func<SKPoint, SKPoint> guide; SKPoint last; bool rubbed, loopCuts; (SKPoint Was, SKPoint At, SKPoint Ruler, float Angle)? pulling; int rulerPart;
     public static Func<bool> Shift = () => (GetAsyncKeyState(0x10) & 0x8000) != 0;
 
@@ -185,7 +185,7 @@ public class Sheet {
                 if (trail != null) { trail.Add(p); if (Geo.Dist(v, rest.At) > 3.5f) rest = (v, Item.Now); }
                 Redraw(OnView(b.Add(guide == null ? p : ToPage(guide(v)), pressure, App.S.Tool == Tool.Of(PenKind.Pencil) ? lean : 0))); break;
             case Shaped z:
-                Redraw(OnView(z.Box)); if (z.Snapped) { if (Geo.Dist(v, z.From) > 4) { var f = ToPage(z.From); float dx = p.X - f.X, dy = p.Y - f.Y; if (ShapeInk.IsOpen(z.Kind)) z.B = new(z.B.X + dx, z.B.Y + dy); else z.T = z.T.Then(SKMatrix.CreateTranslation(dx, dy)); z.From = v; } }
+                Redraw(OnView(z.Box)); if (z.Snapped) { if (Geo.Dist(v, z.From) > 4) { var f = ToPage(z.From); float dx = p.X - f.X, dy = p.Y - f.Y; if (ShapeInk.IsOpen(z.Kind)) z.B = new(z.B.X + dx, z.B.Y + dy); else z.T = z.T.Then(SKMatrix.CreateTranslation(dx, dy)); z.From = v; z.Make(); } }
                 else { if (guide != null) p = ToPage(guide(v)); z.B = z.Look.Regular || Shift() ? ShapeInk.Constrain(z.Kind, z.A, p) : p; } Redraw(OnView(z.Box)); break;
             case List<SKPoint> l: if (Geo.Dist(l[^1], p) > Near(1.5f)) { l.Add(p); Redraw(OnView(Geo.Frame(l)).Grow(4)); } break;
             case Mashi.Ruler r: {
@@ -207,7 +207,7 @@ public class Sheet {
                 else if (App.S.Tool == Tool.Of(PenKind.Fading)) { var k = App.S.Pens[PenKind.Fading]; fades.Add(new() { S = b.Samples, Style = b.Style, From = Item.Now, After = k.FadeAfter, Time = k.FadeTime, Box = Ink.Bounds(b.Samples) }); clock.Start(); }
                 else { Commit(Item.OfInk(b.Style, b.Samples)); if (b.Samples.Count > 5) Tour.Drew(false); }
                 break; }
-            case Shaped z: if (z.Snapped || Geo.Dist(z.A, z.B) > Near(2)) { Commit(Item.OfShape(z.Kind, z.Look, z.A, z.B, z.T)); if (z.Snapped) Tour.Drew(true); } Redraw(OnView(z.Box)); break;
+            case Shaped z: if (z.Snapped || Geo.Dist(z.A, z.B) > Near(2)) { Commit(z.Snapped ? z.Made : Item.OfShape(z.Kind, z.Look, z.A, z.B, z.T)); if (z.Snapped) Tour.Drew(true); } Redraw(OnView(z.Box)); break;
             case List<SKPoint> q: Redraw(OnView(Geo.Frame(q)).Grow(6)); float far = q.Max(x => Geo.Dist(x, q[0])); if (loopCuts) { if (q.Count > 2) Rub(Item.OfCut(q.ToArray())); } else Choose(far < Near(8) ? SmartLasso.Doodle(q[0], Page.Items) : SmartLasso.Pick(Page.Items, q)); break;
             case Mashi.Ruler r: r.Held = false; break;
             case "pan": Conductor.Me.SaveSoon(); break;

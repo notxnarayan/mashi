@@ -216,6 +216,15 @@ public static class ShapeInk {
         void Head(SKPoint tip, SKPoint from) { float t = MathF.Atan2(tip.Y - from.Y, tip.X - from.X) + MathF.PI; m.MoveTo(tip.X + MathF.Cos(t + 0.5f) * l, tip.Y + MathF.Sin(t + 0.5f) * l); m.LineTo(tip); m.LineTo(tip.X + MathF.Cos(t - 0.5f) * l, tip.Y + MathF.Sin(t - 0.5f) * l); }
         Head(b, a); if (k == ShapeKind.DoubleArrow) Head(a, b); return m;
     }
+    /// The outline as one line, the way a pen would draw it without lifting.
+    public static List<SKPoint> Line(ShapeKind k, float width, SKPoint a, SKPoint b) {
+        using var p = Path(k, a, b);
+        if (k == ShapeKind.Ellipse) { var r = p.TightBounds; int n = Math.Max(72, (int)((r.Width + r.Height) / 2)); return Enumerable.Range(0, n + 1).Select(i => { float t = i % n * 2 * MathF.PI / n; return new SKPoint(r.MidX + MathF.Cos(t) * r.Width / 2, r.MidY + MathF.Sin(t) * r.Height / 2); }).ToList(); }
+        if (k == ShapeKind.Rectangle) { var r = p.Bounds; return new() { new(r.Left, r.Top), new(r.Right, r.Top), new(r.Right, r.Bottom), new(r.Left, r.Bottom), new(r.Left, r.Top) }; }
+        if (!IsOpen(k)) { var c = p.Points.ToList(); if (c[^1] != c[0]) c.Add(c[0]); return c; }
+        using var h = Heads(k, width, a, b); if (h == null) return new() { a, b };
+        var q = h.Points; var l = new List<SKPoint>(); if (k == ShapeKind.DoubleArrow) l.AddRange(new[] { q[3], a, q[5] }); l.AddRange(new[] { a, b, q[0], b, q[2] }); return l;
+    }
     public static SKRect Bounds(ShapeKind k, ShapeLook st, SKPoint a, SKPoint b) => new SKRect(MathF.Min(a.X, b.X), MathF.Min(a.Y, b.Y), MathF.Max(a.X, b.X), MathF.Max(a.Y, b.Y)).Grow((float)(k is ShapeKind.Arrow or ShapeKind.DoubleArrow ? st.Size * 3.6 + 12 : st.Size * 2.2 + 3));
     public static void Draw(SKCanvas c, ShapeKind k, ShapeLook st, SKPoint a, SKPoint b, SKMatrix t, SKRect clip) {
         using var p = Path(k, a, b); float w = (float)st.Size;
@@ -226,6 +235,18 @@ public static class ShapeInk {
         using (var h = Heads(k, st.Size, a, b)) if (h != null) c.DrawPath(h, s);
         using var dash = st.Line == LineStyle.Dashed ? SKPathEffect.CreateDash(new[] { w * 2.5f + 4, w * 2 + 4 }, 0) : st.Line == LineStyle.Dotted ? SKPathEffect.CreateDash(new[] { 0.01f, w * 1.9f + 1 }, 0) : null;
         s.PathEffect = dash; c.DrawPath(p, s); c.Restore(); c.Restore();
+    }
+}
+
+/// A clean shape drawn by the pen that drew the rough one: the same grain, nib, width and strength.
+public class Tidied {
+    readonly InkStyle style; readonly float r, a;
+    public Tidied(IList<Sample> rough, InkStyle st) { style = st; r = rough.Count > 0 ? MathF.Max(0.5f, rough.Average(s => s.R)) : 2; a = rough.Count > 0 ? rough.Average(s => s.A) : 1; }
+    public Item Made(ShapeKind k, SKPoint from, SKPoint to, SKMatrix t) {
+        if (style.Nib == Nib.Round && style.Texture <= 0.01f && a > 0.985f) return Item.OfShape(k, new() { Color = style.Color, Opacity = style.Opacity, Size = Math.Min(60, r * 2) }, from, to, t);     // an even line is the same either way
+        var l = ShapeInk.Line(k, r * 2, from, to).Select(t.MapPoint).ToList(); float step = MathF.Max(1.5f, r * 0.5f); var s = new List<Sample> { new(l[0].X, l[0].Y, r, a) };
+        for (int i = 1; i < l.Count; i++) { int n = Math.Max(1, (int)MathF.Ceiling(Geo.Dist(l[i - 1], l[i]) / step)); for (int j = 1; j <= n; j++) { float f = j / (float)n; s.Add(new(l[i - 1].X + (l[i].X - l[i - 1].X) * f, l[i - 1].Y + (l[i].Y - l[i - 1].Y) * f, r, a)); } }
+        return Item.OfInk(style, s);
     }
 }
 
