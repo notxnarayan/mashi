@@ -23,7 +23,12 @@ jobs:
           New-Item -ItemType Directory -Force shots | Out-Null
           # A new Windows 11 account opens on a full-screen welcome page
           Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-          Start-Sleep 5
+          Start-Sleep 15
+          Get-Process msedge, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          # The Start menu opens by itself the first time and covers everything
+          Add-Type -Name Keys -Namespace Test -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, IntPtr e);'
+          [Test.Keys]::keybd_event(27, 0, 0, [IntPtr]::Zero); [Test.Keys]::keybd_event(27, 0, 2, [IntPtr]::Zero)
+          Start-Sleep 2
           $p = Start-Process out/app/Mashi.exe -PassThru
           Start-Sleep 14
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
