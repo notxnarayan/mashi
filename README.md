@@ -117,6 +117,8 @@ Mashi for Windows is new and needs testers. It has the same tools as the Mac ver
 2. Double-click **Mashi**. Windows will say it protected your PC, because the app is not signed.
 3. Click **More info**, then **Run anyway**. You only do this once.
 
+![Mashi on Windows, with a sum worked out beside a lesson](docs/windows.jpg)
+
 You need a 64-bit PC with Windows 11. It may run on Windows 10, but nobody has tried it yet. The keys are the same as on a Mac, except for the two that work everywhere:
 
 | | |
