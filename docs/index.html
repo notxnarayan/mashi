@@ -1,24 +1,245 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mashi: write on any app</title><meta name="description" content="Write notes and work things out on top of any app on your Mac. Free and open source.">
-<meta property="og:title" content="Mashi: write on any app"><meta property="og:image" content="https://notxnarayan.github.io/mashi/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="logo.png">
-<style>
-@font-face{font-family:B;src:url(mashi.ttf);font-weight:800}
-*{box-sizing:border-box}body{margin:0;background:#12181e;color:#eef3f6;font:18px/1.55 -apple-system,"Segoe UI",sans-serif}
-main{max-width:1080px;margin:0 auto;padding:36px 24px 72px}header{display:flex;align-items:center;gap:14px;font:800 30px B,sans-serif}header img{width:52px}header a{margin-left:auto;font:600 16px -apple-system,sans-serif}
-a{color:#86c0da}h1{font:800 clamp(46px,9vw,104px)/.95 B,sans-serif;margin:64px 0 18px}h2{font:800 34px/1.1 B,sans-serif;margin:0 0 8px}p{max-width:60ch;margin:0 0 14px}
-.go{display:inline-block;background:#eef3f6;color:#12181e;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:10px;margin:12px 0 6px}small{color:#a9bac6;display:block}
-video,section img{width:100%;border-radius:10px;display:block}video{margin:44px 0 72px;background:#000}section{display:grid;grid-template-columns:2fr 3fr;gap:36px;align-items:center;border-top:1px solid #33434f;padding:64px 0}
-ol{padding-left:22px;margin:0}@media(max-width:720px){section{grid-template-columns:1fr;gap:18px}h1{margin-top:40px}}
-</style></head><body><main>
-<header><img src="logo.png" alt="">Mashi<a href="https://github.com/notxnarayan/mashi">See it on GitHub</a></header>
-<h1>Write on<br>any app.</h1><p>Work out a sum on top of the lesson. Mark up a PDF. Press the keys again and it is all out of the way, until you come back.</p>
-<a class="go" href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip">Download for Mac</a><small>Free and open source. Needs macOS 26 and an Apple chip (M1 or newer). There is an early <a href="https://github.com/notxnarayan/mashi#windows-beta">Windows beta</a> too.</small>
-<video controls playsinline preload="metadata" poster="hero.jpg" src="mashi.mp4"></video>
-<section><div><h2>Every app keeps its own notes</h2><p>Maths stays on the maths site, physics on the PDF.</p></div><img loading="lazy" src="apps.jpg" alt="Switching apps, each with its own notes"></section>
-<section><div><h2>Rough becomes clean</h2><p>Draw a shape, hold still, and it is fixed.</p></div><img loading="lazy" src="shapes.gif" alt="Rough shapes turning clean"></section>
-<section><div><h2>A notebook on top</h2><p>Open a page over your screen whenever you need space.</p></div><img loading="lazy" src="pages.jpg" alt="A notebook page over a lesson"></section>
-<section><div><h2>Opening it the first time</h2><ol><li>Drag Mashi into Applications and open it. Your Mac will warn you: click Done.</li><li>Open System Settings, then Privacy &amp; Security.</li><li>Scroll down and click Open Anyway. You only do this once.</li></ol></div><img loading="lazy" src="install.png" alt="The three steps in pictures"></section>
-<section style="display:block"><h2>Is it safe?</h2><p>I'm one person making a tool I wanted for my own studying, not a company. The warning appears because I haven't paid Apple's yearly fee for a free app. It means Apple hasn't checked it, not that something bad was found.</p><p>All the code is public. Mashi doesn't use the internet, can't see what you type in other apps, and keeps your notes only on your Mac. <a href="https://github.com/notxnarayan/mashi#is-it-safe">See how to check this yourself</a>.</p></section>
-<p><a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report a problem or ask for something</a></p>
-</main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mashi: write on any app</title>
+<meta name="description" content="Write notes and work things out on top of any app on your Mac. Free and open source.">
+<meta name="theme-color" content="#08090b">
+<meta property="og:title" content="Mashi: write on any app">
+<meta property="og:description" content="Notes and working, on top of any app. Free and open source.">
+<meta property="og:image" content="https://notxnarayan.github.io/mashi/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.png">
+<link rel="preload" href="mashi-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-point" viewBox="0 0 24 24"><path d="M6 3.5 18.5 13l-5.6.8 3.1 5.7-2.5 1.3-3-5.8L6.5 19z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 3 6.5 13.5 9 19h6l2.5-5.5zM12 3v8.5M9 21.5h6"/><circle cx="12" cy="13" r="1.5"/></symbol>
+  <symbol id="i-high" viewBox="0 0 24 24"><path d="m8 13 8.5-8.5 3 3L11 16H8zM4 20h16"/></symbol>
+  <symbol id="i-rub" viewBox="0 0 24 24"><path d="m4.5 14 9-9 6 6-8.5 8.5H8zM9.5 9l6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4.5 9l4 4M4.5 9H15a4.8 4.8 0 0 1 0 9.6h-4"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9 6.5V4h6v2.5M6.5 6.5 7.5 20h9l1-13.5M10.2 10v6.5M13.8 10v6.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M8.5 5H19v10.5"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4 11 13M9.5 12.5l2.5 2.5c0 3.5-3 5-8 4.5 2-1.5 1.5-2.5 2-4.5s2-3 3.5-2.5z"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/></symbol>
+  <symbol id="i-lasso" viewBox="0 0 24 24"><path d="M9.5 15.5C5.5 15 3.5 12.8 3.5 10.2 3.5 6.8 7.3 4.5 12 4.5s8.5 2.3 8.5 5.7c0 3-3 5.3-7 5.6M9.5 15.5a2.2 2.2 0 1 0 3.4 2.3c.6-2.3-1.6-3-3.4-2.3zM12.5 18.8c1.5 1 3 1 4.2.4"/></symbol>
+</svg>
+
+<header class="bar">
+  <a class="name" href="#top"><img src="logo.png" alt="" width="34" height="34">Mashi</a>
+  <nav>
+    <a href="#what">What it does</a>
+    <a href="#film">Film</a>
+    <a href="#open">Opening it</a>
+    <a href="#safe">Is it safe?</a>
+    <a href="https://github.com/notxnarayan/mashi">GitHub</a>
+  </nav>
+  <a class="go small" href="#open" data-get>Download</a>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <svg class="note try" data-note="try" viewBox="0 0 420 200" aria-hidden="true"></svg>
+  <h1>Write on <span class="blue inked">any app.<svg data-note="under" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"></svg></span></h1>
+  <p class="lead">Work out a sum on top of the lesson. Mark up a PDF. Press the keys again and it is all out of the way, until you come back.</p>
+  <p class="get">
+    <a class="go" data-mac href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip">Download for Mac</a>
+    <a class="go line" data-win href="https://github.com/notxnarayan/mashi/releases/download/windows-0.1.0/Mashi-Windows.zip">Windows beta</a>
+  </p>
+  <p class="fine">Free and open source. Mac: macOS 26 and an Apple chip (M1 or newer).</p>
+
+  <div class="screen" id="demo">
+    <div class="pan"><svg viewBox="0 0 1920 1080" role="img" aria-label="Handwritten working on top of a lesson website, a PDF and a spreadsheet">
+      <!-- a lesson site -->
+      <g class="app on" data-app="web">
+        <rect width="1920" height="1080" fill="#fff"/><rect width="1920" height="66" fill="#dee1e6"/><path d="M150 66V26q0-14 14-14h302q14 0 14 14v40z" fill="#fff"/>
+        <text x="180" y="49" font-size="24" font-weight="500" fill="#33373b">Lesson 4</text>
+        <g class="lights"><circle cx="39" cy="33" r="9.5"/><circle cx="71" cy="33" r="9.5"/><circle cx="103" cy="33" r="9.5"/></g>
+        <rect y="66" width="1920" height="84" fill="#0a7a55"/><text x="210" y="121" font-size="34" font-weight="700" fill="#fff">calculus basics</text>
+        <text x="1700" y="119" font-size="27" font-weight="500" fill="#bfe5d6" text-anchor="end" word-spacing="26">Lessons Practice Progress</text>
+        <text x="206" y="258" font-size="80" font-weight="800" fill="#1c2b25" textLength="700" lengthAdjust="spacingAndGlyphs">Area under a curve</text>
+        <text x="210" y="324" font-size="36" fill="#5b6b64">An integral adds up thin strips.</text>
+        <rect x="180" y="376" width="8" height="162" fill="#0a7a55"/>
+        <g class="under"></g>
+        <g font-size="46" font-weight="700" fill="#1c2b25"><text x="210" y="440" textLength="604" lengthAdjust="spacingAndGlyphs">Raise the power by one, then</text><text x="210" y="504" textLength="516" lengthAdjust="spacingAndGlyphs">divide by the new power.</text></g>
+        <rect x="180" y="592" width="850" height="250" rx="10" fill="#eaf5f0"/><text x="220" y="650" font-size="27" font-weight="700" fill="#0a7a55">QUESTION 1</text>
+        <text x="220" y="760" font-size="60" font-weight="700" fill="#1c2b25">Work out</text>
+        <g fill="#1c2b25" font-weight="500"><path d="M624 668c-4-16-20-14-25 4l-22 96c-5 20-20 24-26 8" fill="none" stroke="#1c2b25" stroke-width="7" stroke-linecap="round"/><text x="592" y="812" font-size="35">0</text><text x="634" y="684" font-size="35">2</text><text x="662" y="760" font-size="80">3x</text><text x="756" y="730" font-size="40">2</text><text x="794" y="760" font-size="80">dx</text></g>
+        <path d="M220 1100C340 1094 450 1020 560 896V1100z" fill="#bfe5d6"/><path d="M220 1100C340 1094 450 1020 564 890" fill="none" stroke="#0a7a55" stroke-width="6"/><text x="340" y="950" font-size="32" font-weight="500" fill="#5b6b64">y = 3x²</text>
+      </g>
+      <!-- a textbook in a PDF reader -->
+      <g class="app" data-app="pdf" font-family="'Times New Roman',Tinos,serif">
+        <rect width="1920" height="1080" fill="#8b8f94"/><rect x="250" y="110" width="1560" height="1000" fill="#fff"/>
+        <text x="330" y="236" font-size="74" font-weight="700" fill="#161616" xml:space="preserve">4.2  Forces on a slope</text><rect x="330" y="262" width="1400" height="2.5" fill="#161616"/>
+        <g font-size="42" fill="#161616"><text x="330" y="326">A block rests on a rough slope. It does not move,</text><text x="330" y="380">so the forces on it must balance.</text></g>
+        <path d="M420 960H1083V577.2z" fill="#d4d8dc" stroke="#161616" stroke-width="3.5"/>
+        <path d="M686.3 804.2 824.9 724.1 771.4 631.5 632.7 711.6z" fill="#a9b0b7" stroke="#161616" stroke-width="3.5"/>
+        <path d="M542 960A122 122 0 0 0 525.7 899" fill="none" stroke="#161616" stroke-width="3"/><g font-style="italic" fill="#161616"><text x="562" y="940" font-size="50">θ</text><text x="1230" y="960" font-size="38">Figure 4.3</text></g>
+        <rect width="1920" height="84" fill="#2b2d31"/><g font-family="Helvetica Neue,Arial,sans-serif" font-size="27"><text x="960" y="54" fill="#e8e8e8" text-anchor="middle" font-weight="500">physics_ch4.pdf</text><text x="1860" y="54" fill="#b6b8bc" text-anchor="end">112 / 340</text><text x="250" y="54" fill="#b6b8bc" xml:space="preserve">−     125%     +</text></g>
+        <rect y="84" width="190" height="996" fill="#3a3d42"/><g fill="#c9ccd0"><rect x="116" y="224" width="60" height="84"/><rect x="116" y="456" width="60" height="84"/><rect x="116" y="688" width="60" height="84" fill="#fff"/><rect x="116" y="920" width="60" height="84"/></g>
+      </g>
+      <!-- a spreadsheet -->
+      <g class="app" data-app="sheet" font-family="Arial,Arimo,sans-serif">
+        <rect width="1920" height="1080" fill="#fff"/><rect width="1920" height="96" fill="#b0125b"/><rect x="190" y="24" width="48" height="48" rx="6" fill="#fff"/><path d="M199 35h30v5h-30zM199 46h20v5h-20zM199 57h26v5h-26z" fill="#b0125b"/>
+        <text x="264" y="60" font-size="34" font-weight="700" fill="#fff">Monthly budget</text><text x="640" y="58" font-size="27" fill="#f3c9dc" word-spacing="16">File Edit Insert Format Data</text>
+        <rect y="96" width="1920" height="74" fill="#f1f3f4"/><text x="196" y="144" font-size="30" font-style="italic" fill="#5f6368">fx</text><rect x="250" y="106" width="1640" height="54" fill="#fff" stroke="#d5d8db" stroke-width="2"/><text x="268" y="144" font-size="30" fill="#202124">=1200-B7</text>
+        <rect x="150" y="170" width="1770" height="62" fill="#e8eaed"/><rect x="150" y="170" width="100" height="910" fill="#e8eaed"/><path class="grid" stroke="#cdd1d5" stroke-width="2" fill="none"/><g class="cells"></g>
+        <rect x="640" y="806" width="360" height="82" fill="none" stroke="#b0125b" stroke-width="5"/>
+      </g>
+      <g class="ink"></g>
+      <image href="strip.png" x="38" y="190" width="77" height="808"/>
+      <circle class="tip" r="15" fill="#fff" fill-opacity=".25" stroke="#08090b" stroke-width="3"/>
+    </svg></div>
+  </div>
+  <div class="apps" role="group" aria-label="Choose an app">
+    <button data-show="web" aria-pressed="true">A website</button><button data-show="pdf" aria-pressed="false">A PDF</button><button data-show="sheet" aria-pressed="false">A spreadsheet</button>
+  </div>
+  <p class="under-apps">Every app keeps its own notes. Maths stays on the maths site, physics on the PDF.</p>
+</section>
+
+<section class="instead" id="what">
+  <p>There's a sum to work out.<br>
+    <s>Look for paper.</s> <s>Open another app.</s> <s>Lose your place.</s><br>
+    <b>Write it right there.</b></p>
+</section>
+
+<section class="pair">
+  <div class="words">
+    <h2>The pen writes. <span class="blue">The mouse clicks.</span></h2>
+    <p>With a drawing tablet, work out the problem with one hand and choose the answer with the other. The website underneath never notices.</p>
+    <p>No tablet? The mouse or trackpad draws instead, and the arrow on the strip takes you back to your app.</p>
+  </div>
+  <div class="frame" id="quiz"><svg viewBox="60 66 1820 1014" role="img" aria-label="A ladder problem worked out by hand, then answered with the mouse">
+    <rect width="1920" height="1080" fill="#fff"/><rect y="66" width="1920" height="84" fill="#0a7a55"/><text x="150" y="121" font-size="34" font-weight="700" fill="#fff">geometry practice</text><text x="1780" y="119" font-size="27" font-weight="500" fill="#bfe5d6" text-anchor="end" word-spacing="26">Lessons Practice Progress</text>
+    <text x="1060" y="226" font-size="28" font-weight="700" fill="#0a7a55">QUESTION 6 OF 10</text>
+    <g font-size="55" font-weight="700" fill="#1c2b25"><text x="1060" y="298">A ladder stands 5 m from</text><text x="1060" y="364">a wall and reaches 12 m</text><text x="1060" y="430">up. How long is it?</text></g>
+    <g class="answers" font-size="48" font-weight="600" fill="#1c2b25">
+      <g><rect x="1060" y="484" width="720" height="98" rx="10"/><circle cx="1107" cy="533" r="17"/><text x="1154" y="550">12 m</text></g>
+      <g class="right"><rect x="1060" y="600" width="720" height="98" rx="10"/><circle cx="1107" cy="649" r="17"/><circle class="dot" cx="1107" cy="649" r="9"/><text x="1154" y="666">13 m</text></g>
+      <g><rect x="1060" y="716" width="720" height="98" rx="10"/><circle cx="1107" cy="765" r="17"/><text x="1154" y="782">17 m</text></g>
+    </g>
+    <g class="next"><rect x="1500" y="856" width="280" height="104" rx="10"/><text x="1640" y="926" font-size="48" font-weight="700" fill="#fff" text-anchor="middle">Next</text></g>
+    <g class="ink" transform="translate(150 190) scale(.95)"></g>
+    <circle class="tip" r="15" fill="#fff" fill-opacity=".25" stroke="#08090b" stroke-width="3"/>
+    <path class="mouse" d="M0 0v62l14-13 10 24 13-6-10-23h19z" fill="#08090b" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+  </svg></div>
+</section>
+
+<section class="pair flip">
+  <div class="words">
+    <h2>Draw it rough. <span class="blue">Hold still. Done.</span></h2>
+    <p>Nobody draws a perfect circle with a mouse. Draw a shaky one and pause at the end without letting go. It snaps into a clean one.</p>
+    <p>It works on this page too. <button class="text" data-tool-pick="pen">Pick up the pen</button> and draw a box around something.</p>
+  </div>
+  <div class="frame dark" id="rough"><svg viewBox="0 0 960 600" role="img" aria-label="Rough shapes turning into clean ones">
+    <g class="shapes"></g><circle class="tip" r="9"/><circle class="wait" r="17" pathLength="1"/>
+  </svg></div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <div class="top"><h2>A notebook, when you need more room.</h2><p>Open a page over your screen and make it any size. Add as many pages as you like, on white or on black.</p></div>
+    <div class="book"><svg viewBox="0 0 1120 700" role="img" aria-label="A notebook page being written"></svg>
+      <div class="foot"><button data-turn="-1" aria-label="Page before">‹</button><span>1 / 4</span><button data-turn="1" aria-label="Next page">›</button><button class="black" aria-pressed="false">Black page</button></div></div>
+    <div class="leaves"></div>
+  </div>
+</section>
+
+<section class="yours">
+  <h2>Make it <span class="blue">yours.</span></h2>
+  <div class="cards">
+    <article class="look">
+      <div class="pics"><img src="look-plain.jpg" alt="Mashi's pen panel in front of palm trees at night" width="1180" height="1080" loading="lazy"><img src="look-clear.jpg" alt="" width="1180" height="1080" loading="lazy" data-look="clear"><img src="look-thick.jpg" alt="" width="1180" height="1080" loading="lazy" data-look="thick"></div>
+      <div class="say"><h3>Plain, or Liquid Glass</h3><p>On a Mac it uses Apple's own glass. You choose how much shows through.</p>
+      <div class="pick" role="group" aria-label="Look"><button data-see="plain" aria-pressed="false">Plain</button><button data-see="clear" aria-pressed="true">Clear glass</button><button data-see="thick" aria-pressed="false">Thick glass</button></div></div>
+    </article>
+    <article class="circle"><div class="say"><h3>Your own circle menus</h3><p>Hold a key and your favourite tools open around the pointer.</p></div><svg viewBox="-170 -170 340 340" role="img" aria-label="A circle menu with eight tools"></svg></article>
+    <article class="keys"><div class="say"><h3>Every key can change</h3><p>These are the ones it starts with. Try pressing them.</p></div>
+      <ul><li><kbd>P</kbd>Pen</li><li><kbd>N</kbd>Pencil</li><li><kbd>H</kbd>Highlighter</li><li><kbd>E</kbd>Eraser</li><li><kbd>V</kbd>Lasso</li><li><kbd>A</kbd>Arrow</li><li><kbd>R</kbd>Rectangle</li><li><kbd>K</kbd>Notebook</li><li><kbd>Z</kbd>Undo</li><li><kbd>C</kbd>Clear</li></ul></article>
+  </div>
+  <p class="also">There is also a laser pointer, a ruler, typed text, pen pressure, a lasso to move things, ink that fades by itself, and saving as a picture.</p>
+</section>
+
+<section class="film" id="film">
+  <h2>The whole thing in a minute.</h2>
+  <div class="reel"><video playsinline preload="none" poster="hero.jpg" src="mashi.mp4"></video><button aria-label="Play the film, with sound"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>
+</section>
+
+<section class="open" id="open">
+  <div class="top"><h2>Opening it <span class="blue">the first time.</span></h2>
+    <div class="pick" role="group" aria-label="Your computer"><button data-os="mac" aria-pressed="true">Mac</button><button data-os="win" aria-pressed="false">Windows beta</button></div>
+    <svg class="note once" data-note="once" viewBox="0 0 300 120" aria-hidden="true"></svg></div>
+  <div data-steps="mac">
+    <p>I haven't paid Apple's yearly fee for a free app, so your Mac warns you the first time. Here is how to get past it.</p>
+    <ol>
+      <li><div class="box"><b>"Mashi" Not Opened</b><small>Apple could not check this app.</small><i class="hit">Done</i><i>Move to Bin</i></div><p>Drag Mashi into <b>Applications</b> and open it. When your Mac warns you, click <b>Done</b>.</p></li>
+      <li><div class="box list"><small>System Settings</small><i>General</i><i>Accessibility</i><i class="hit">Privacy &amp; Security</i></div><p>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, and scroll down.</p></li>
+      <li><div class="box list"><small>Security</small><span>"Mashi" was blocked to protect your Mac.</span><i class="hit end">Open Anyway</i></div><p>Click <b>Open Anyway</b>. That's it, it opens normally from now on.</p></li>
+    </ol>
+    <p class="get"><a class="go" href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip">Download for Mac</a><span>macOS 26 or newer, with an Apple chip (M1 or newer)</span></p>
+  </div>
+  <div data-steps="win" hidden>
+    <p>The Windows version is new. It has the same tools, but it has only been tried on Windows 11 test machines so far, and not yet with a real pen. Expect a few rough edges.</p>
+    <ol>
+      <li><div class="box list"><small>Mashi-Windows.zip</small><i>Open</i><i class="hit">Extract All</i><i>Copy</i></div><p>Right-click the download and choose <b>Extract All</b>.</p></li>
+      <li><div class="box list"><b>Windows protected your PC</b><span>This app is not signed.</span><i class="hit plain">More info</i></div><p>Double-click <b>Mashi</b>. When Windows stops it, click <b>More info</b>.</p></li>
+      <li><div class="box list"><b>Windows protected your PC</b><span>App: Mashi.exe</span><i class="hit end">Run anyway</i></div><p>Click <b>Run anyway</b>. That's it, it opens normally from now on.</p></li>
+    </ol>
+    <p class="get"><a class="go" href="https://github.com/notxnarayan/mashi/releases/download/windows-0.1.0/Mashi-Windows.zip">Download the Windows beta</a><span>Windows 11, 64-bit</span></p>
+  </div>
+</section>
+
+<section class="safe" id="safe">
+  <div><h2>Is it safe?</h2><p>It's fair to ask. I'm one person making a tool I wanted for my own studying, not a company. The warning means Apple hasn't checked Mashi. It doesn't mean something bad was found.</p><p><a href="https://github.com/notxnarayan/mashi#is-it-safe">How to check it yourself</a></p></div>
+  <dl>
+    <dt>All the code is public</dt><dd>Everything Mashi does is there for anyone to read.</dd>
+    <dt>It doesn't use the internet</dt><dd>No account, no ads, no tracking. There is no code in it that could.</dd>
+    <dt>It can't see what you type</dt><dd>Outside its own window it follows only the pen and the mouse.</dd>
+    <dt>Your notes stay with you</dt><dd>They are kept in one folder on your computer, and you can delete it.</dd>
+  </dl>
+</section>
+
+<section class="ask" id="questions">
+  <h2>Questions</h2>
+  <div>
+    <details open><summary>Do I need a drawing tablet?</summary><p>No. A mouse or trackpad works. A tablet adds pen pressure, and Mashi notices one by itself.</p></details>
+    <details><summary>I can't type in my app any more</summary><p>Mashi is still on, so your keys choose tools. Click the arrow on the strip to keep your notes in sight, or press <kbd>Control</kbd> <kbd>Option</kbd> <kbd>D</kbd> to hide them.</p></details>
+    <details><summary>Where are my notes kept?</summary><p>Only on your own computer. They are still there when you quit Mashi and open it again.</p></details>
+    <details><summary>Why does it ask for Screen Recording?</summary><p>Only when you save a picture that includes the app behind your notes. You can say no and everything else still works.</p></details>
+    <details><summary>Something is broken, or missing</summary><p><a href="https://github.com/notxnarayan/mashi/issues/new/choose">Tell me on GitHub</a>. I read all of it.</p></details>
+  </div>
+</section>
+
+<section class="last">
+  <p class="word" lang="ml">മഷി</p>
+  <p class="lead">Mashi is the Malayalam word for ink. Say it "muh-shi".</p>
+  <p class="get"><a class="go" data-mac href="https://github.com/notxnarayan/mashi/releases/latest/download/Mashi.zip">Download for Mac</a><a class="go line" data-win href="https://github.com/notxnarayan/mashi/releases/download/windows-0.1.0/Mashi-Windows.zip">Windows beta</a></p>
+</section>
+</main>
+
+<footer><span>Made by notxnarayan</span><a href="https://github.com/notxnarayan/mashi">GitHub</a><a href="https://github.com/notxnarayan/mashi/blob/main/docs/keys.md">All the keys</a><a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report or request</a><a href="https://github.com/notxnarayan/mashi/blob/main/LICENSE">MIT licence</a></footer>
+
+<!-- Mashi, on this page -->
+<svg id="ink" aria-hidden="true"></svg>
+<aside class="strip" aria-label="Draw on this page">
+  <button data-tool="point" aria-pressed="true" title="Use the page (Esc)"><svg><use href="#i-point"/></svg></button>
+  <button data-tool="pen" aria-pressed="false" title="Pen (P)"><svg><use href="#i-pen"/></svg></button>
+  <button data-tool="high" aria-pressed="false" title="Highlighter (H)"><svg><use href="#i-high"/></svg></button>
+  <button data-tool="rub" aria-pressed="false" title="Eraser (E)"><svg><use href="#i-rub"/></svg></button>
+  <hr>
+  <button data-do="colour" title="Next colour"><i></i></button>
+  <hr>
+  <button data-do="undo" title="Undo (Z)"><svg><use href="#i-undo"/></svg></button>
+  <button data-do="clear" title="Clear (C)"><svg><use href="#i-bin"/></svg></button>
+  <output></output>
+</aside>
+
+<script src="notes.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
