@@ -73,7 +73,7 @@ Change any key, build your own circle menus, and pick a plain or Liquid Glass lo
 | macOS 26 or newer | Apple menu, **About This Mac**, look at **macOS** |
 | An Apple chip (M1 or newer) | Same window, look at **Chip** |
 
-Intel Macs and older versions of macOS are not supported yet. On Windows? There is an early version to try: [Windows beta](#windows-beta).
+Intel Macs and older versions of macOS are not supported yet. On Windows? Get the [Windows beta](#windows-beta).
 
 ## Install
 
@@ -102,9 +102,9 @@ Steps 3 and 4 above are still needed the first time.
 
 ## Windows beta
 
-Mashi for Windows is new and needs testers. It has the same tools as the Mac version, but it has only been tested on Windows 11 test machines so far, **not yet with a real pen**. Expect a few rough edges, and please [tell me about them](https://github.com/notxnarayan/mashi/issues/new/choose).
+Mashi for Windows has the same tools as the Mac version, and it has been tested on Windows 11. It is still a beta, so if something goes wrong, please [tell me](https://github.com/notxnarayan/mashi/issues/new/choose).
 
-1. **[Download Mashi-Windows.zip](https://github.com/notxnarayan/mashi/releases/download/windows-0.1.0/Mashi-Windows.zip)**, right-click it and choose **Extract All**.
+1. **[Download Mashi-Windows.zip](https://github.com/notxnarayan/mashi/releases/download/windows-0.1.1/Mashi-Windows.zip)**, right-click it and choose **Extract All**.
 2. Double-click **Mashi**. Windows will say it protected your PC, because the app is not signed.
 3. Click **More info**, then **Run anyway**. You only do this once.
 
