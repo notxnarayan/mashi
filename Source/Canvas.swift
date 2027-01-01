@@ -447,7 +447,7 @@ final class CanvasView: NSView {
             let b = CanvasView.builder(k, v)
             live = .ink(b, fading: k == .fading ? v : nil)
             setNeedsDisplay(b.add(p, pr, lean: lean(touch)))
-            if s.snapShapes, k != .fading, k != .airbrush { watchForRest(p) }
+            if s.snapShapes || Tour.shared.step == .circle, k != .fading, k != .airbrush { watchForRest(p) }
         case .shape(let k): live = .shape(k, s.shape, p, p)
         case .text: if let w = words(at: p) { rewrite(w) } else { write(at: p) }
         case .laser: live = .laser; if let l = layer { laser.begin(p, s.laser, in: l, scale: inkScale) }
@@ -555,11 +555,11 @@ final class CanvasView: NSView {
             live = .none
             if let v = fading { fade(b.samples, b.style, v); setNeedsDisplay(Ink.bounds(b.samples[...], b.style)) }
             else if b.style.erases { erase(kept(Item(.ink(b.style, b.samples)))); setNeedsDisplay(d) }
-            else { commit(kept(Item(.ink(b.style, b.samples)))); setNeedsDisplay(d) }
+            else { commit(kept(Item(.ink(b.style, b.samples)))); setNeedsDisplay(d); if b.samples.count > 5 { Tour.shared.drew(snapped: false) } }
         case .shape(let k, let st, let a, let b):
             live = .none
             if a.distance(b) > 2 { commit(kept(Item(.shape(k, st, a, b, .identity)))) } else { needsDisplay = true }
-        case .snapped(let f, let st, _): live = .none; commit(kept(Item(.shape(f.kind, st, f.a, f.b, f.t)))); needsDisplay = true
+        case .snapped(let f, let st, _): live = .none; commit(kept(Item(.shape(f.kind, st, f.a, f.b, f.t)))); needsDisplay = true; Tour.shared.drew(snapped: true)
         case .pan:
             live = .none; if hand == .once { hand = .away } else { aim() }
             if !selection.isEmpty { onSelection(seen) }

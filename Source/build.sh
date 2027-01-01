@@ -5,7 +5,7 @@
 set -e
 here=${0:A:h}; cd "$here"
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-app=(Before.swift Model.swift Letters.swift Engine.swift Texture.swift Canvas.swift Lasso.swift Pictures.swift Stylus.swift Snap.swift Board.swift Notes.swift Laser.swift Ruler.swift Tray.swift Turns.swift Session.swift Ring.swift HotKeys.swift Panels.swift Interface.swift SettingsView.swift Guests.swift Names.swift Pane.swift App.swift)
+app=(Before.swift Model.swift Letters.swift Engine.swift Texture.swift Canvas.swift Lasso.swift Pictures.swift Stylus.swift Snap.swift Board.swift Notes.swift Laser.swift Ruler.swift Tray.swift Turns.swift Session.swift Ring.swift HotKeys.swift Panels.swift Interface.swift SettingsView.swift Guests.swift Names.swift Pane.swift Start.swift App.swift)
 flags=(-swift-version 5 -parse-as-library -target arm64-apple-macosx26.0 -O -wmo -num-threads 8)
 
 if [[ $1 == test ]]; then

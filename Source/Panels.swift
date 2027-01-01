@@ -218,9 +218,15 @@ struct StripMetrics {
     var icon: CGFloat { large ? 17 : 14 }
     let gap: CGFloat = 11, pad: CGFloat = 5
     var width: CGFloat { cell + pad * 2 }
-    static let rows: [[StripItem]] = [
-        [.flyout(.pens), .flyout(.shapes), .flyout(.erasers), .act(.tool(.lasso))], [.flyout(.colour)],
+    static let full: [[StripItem]] = [
+        [.flyout(.pens), .flyout(.shapes), .flyout(.erasers), .act(.tool(.lasso)), .act(.point)], [.flyout(.colour)],
         [.act(.undo), .act(.redo), .act(.clear)], [.flyout(.board), .flyout(.save)], [.act(.settings), .act(.quit)]]
+    /// A few tools to begin with. More brings the others, and takes them away again.
+    static var rows: [[StripItem]] {
+        let a = AppState.shared
+        if a.compact { return [[.flyout(.pens), .act(.tool(a.s.setup.extra)), .flyout(.erasers), .act(.point)], [.flyout(.colour)], [.act(.undo)], [.act(.more), .act(.quit)]] }
+        return a.s.simple ? full.dropLast() + [[.act(.more)] + full.last!] : full
+    }
     var height: CGFloat { CGFloat(Self.rows.joined().count) * cell + CGFloat(Self.rows.count - 1) * gap + pad * 2 }
     /// The middle of every icon, from the top.
     func middle(_ group: Int, _ row: Int) -> CGFloat {

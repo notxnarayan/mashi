@@ -13,6 +13,23 @@ struct SettingsView: View {
     @EnvironmentObject var state: AppState
     @Local var tab = Tab.shortcuts
     @Local private var monitor: Any?
+    @Local var find = ""
+    struct Hit { let name: String, tab: Tab; var deep = false; var words = "" }
+    static let places: [Hit] = [
+        Hit(name: "Simple or full strip", tab: .general, words: "tools more"), Hit(name: "Tutorial", tab: .general, words: "help learn"), Hit(name: "Starting setups", tab: .general, words: "study teaching drawing"),
+        Hit(name: "Hub position", tab: .general), Hit(name: "Hub size", tab: .general, words: "large small"), Hit(name: "Mouse and trackpad draw", tab: .general), Hit(name: "Open at login", tab: .general, words: "start"),
+        Hit(name: "Looks and glass", tab: .general, deep: true, words: "opacity liquid clear thick plain"), Hit(name: "Icons grow", tab: .general, deep: true, words: "dock wave"),
+        Hit(name: "Drawing is on note", tab: .general, deep: true, words: "label"), Hit(name: "Shortcut tips", tab: .general, deep: true, words: "hint"), Hit(name: "Free the keyboard", tab: .general, deep: true, words: "typing"),
+        Hit(name: "Pen pressure", tab: .pressure, words: "curve firm"), Hit(name: "Pen buttons", tab: .pressure, words: "tablet"), Hit(name: "Tilt", tab: .pressure), Hit(name: "Circle menus", tab: .rings, words: "ring"),
+        Hit(name: "Clean shapes", tab: .extras, words: "snap circle line hold"), Hit(name: "Borrow a tool", tab: .extras, words: "hold key"), Hit(name: "Lighter autosave", tab: .extras),
+        Hit(name: "Drawing for each app", tab: .extras, words: "separate"), Hit(name: "Saved pens", tab: .extras, words: "favourite")]
+    static func found(_ q: String) -> [Hit] {
+        let q = q.trimmingCharacters(in: .whitespaces)
+        let all = places + Action.all.filter { if case .colour = $0 { false } else { true } }.map { Hit(name: $0.title + " shortcut", tab: .shortcuts) }
+        // From the start of a word, so that "pen" does not bring "open".
+        return Array(all.filter { (" " + $0.name + " " + $0.words).localizedCaseInsensitiveContains(" " + q) }.prefix(9))
+    }
+    private var found: [Hit] { Self.found(find) }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -21,7 +38,22 @@ struct SettingsView: View {
                     Image(systemName: "xmark").font(.system(size: 12, weight: .medium)).foregroundStyle(Tone.soft).frame(width: 34, height: 34)
                 }.buttonStyle(PressStyle(radius: 17)).named("Close  (⌘W)", .right).accessibilityLabel("Close settings")
                 Rectangle().fill(Tone.line).frame(height: 1).padding(.horizontal, 8).frame(height: 13)
-                ForEach(Tab.allCases, id: \.self) { row($0) }
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(Tone.soft)
+                    TextField("Search", text: $find).textFieldStyle(.plain).font(.mashi(12)).foregroundStyle(Tone.text)
+                }.padding(.horizontal, 10).frame(height: 28).background(Capsule().fill(Tone.faint)).padding(.bottom, 6)
+                if find.isEmpty { ForEach(Tab.allCases, id: \.self) { row($0) } } else {
+                    let f = found
+                    if f.isEmpty { Text("Nothing found").font(.mashi(11.5)).foregroundStyle(Tone.soft).padding(.leading, 12).padding(.top, 6) }
+                    ForEach(f, id: \.name) { h in
+                        Button { tab = h.tab; if h.deep { state.advanced = true }; state.recording = nil } label: {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(h.name).font(.mashi(12)).foregroundStyle(Tone.text).lineLimit(1)
+                                Text(h.tab.rawValue).font(.mashi(10)).foregroundStyle(Tone.soft)
+                            }.padding(.horizontal, 12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 38)
+                        }.buttonStyle(PressStyle(radius: 12))
+                    }
+                }
                 Spacer()
                 Signature().padding(.leading, 12).padding(.bottom, 6)
             }
@@ -378,32 +410,50 @@ struct GeneralTab: View {
     @Local private var login = SMAppService.mainApp.status == .enabled
     @Local private var loginNote: String?
     var body: some View {
+        ScrollView(showsIndicators: false) {
         VStack(alignment: .leading, spacing: 18) {
-            look("Hub", $state.s.hubLook)
-            look("Settings window", $state.s.settingsLook)
-            HStack {
-                Text("The hub's look also goes to its panels, the circle menus and the small board.").font(.mashi(11.5)).foregroundStyle(Tone.soft).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Text("New to Mashi?").font(.mashi(12.5)).foregroundStyle(Tone.text).padding(.leading, 6)
                 Spacer()
-                Button { state.s.settingsLook = state.s.hubLook } label: { Text("Make both look the same").foregroundStyle(Tone.text) }
-                    .plateButton().disabled(state.s.settingsLook == state.s.hubLook).named("Gives Settings the hub's look")
-            }.padding(.leading, 6).padding(.trailing, 4)
+                Button { Conductor.shared.welcome(choose: true) } label: { Text("Starting setups").foregroundStyle(Tone.text) }.plateButton()
+                Button { Conductor.shared.startTour() } label: { Text("Show the tutorial").foregroundStyle(Tone.text) }.plateButton()
+            }.padding(.trailing, 4)
             Rectangle().fill(Tone.line).frame(height: 1)
+            row("Tools on the strip") { Choice(options: [(true, "Simple"), (false, "Full")], value: Binding { state.s.simple } set: { state.s.simple = $0; Conductor.shared.setMore(false) }) }
+            note("Simple shows a few tools. The three dots bring the rest, and their shortcuts.")
+            if state.s.simple { row("Chosen for") { Choice(options: Setup.allCases.map { ($0, $0.title) }, value: $state.s.setup) } }
             row("Hub position") { Choice(options: StripPosition.allCases.map { ($0, $0.title) }, value: $state.s.position) }
             row("Hub size") { Choice(options: [(false, "Small"), (true, "Large")], value: $state.s.largeStrip) }
-            Tick(title: "Icons grow under the pointer, like the Dock", on: $state.s.wave)
-            Rectangle().fill(Tone.line).frame(height: 1)
             Tick(title: "Let the mouse and trackpad draw too", on: Binding { state.s.mouseDraws } set: { state.s.mouseDraws = $0; state.s.mouseChosen = true })
             note("Off: a tablet's pen draws and the mouse keeps clicking your apps.")
-            Tick(title: "Free the keyboard when I go to an app", on: $state.s.freeKeysOnClick)
-            note("Single-key shortcuts pause so you can type. They return when the pen comes near the tablet. Spotlight and Siri always get the keyboard.")
             Tick(title: "Open Mashi when I log in", on: Binding { login } set: { on in
                 do { on ? try SMAppService.mainApp.register() : try SMAppService.mainApp.unregister(); loginNote = nil }
                 catch { loginNote = "macOS refused: \(error.localizedDescription)" }
                 login = SMAppService.mainApp.status == .enabled
             })
             if let loginNote { note(loginNote) }
-            Spacer()
+            Rectangle().fill(Tone.line).frame(height: 1)
+            Button { state.advanced.toggle() } label: {
+                HStack { Text("Advanced").font(.mashi(12.5)); Spacer(); Image(systemName: "chevron.down").font(.system(size: 11)).rotationEffect(.degrees(state.advanced ? 180 : 0)) }
+                    .foregroundStyle(Tone.text).padding(.horizontal, 6).frame(height: 24).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            if state.advanced {
+                look("Hub look", $state.s.hubLook)
+                look("Settings look", $state.s.settingsLook)
+                HStack {
+                    Text("The hub's look also goes to its panels, the circle menus and the small board.").font(.mashi(11.5)).foregroundStyle(Tone.soft).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button { state.s.settingsLook = state.s.hubLook } label: { Text("Make both look the same").foregroundStyle(Tone.text) }
+                        .plateButton().disabled(state.s.settingsLook == state.s.hubLook).named("Gives Settings the hub's look")
+                }.padding(.leading, 6).padding(.trailing, 4)
+                Tick(title: "Icons grow under the pointer, like the Dock", on: $state.s.wave)
+                Tick(title: "Say by the strip that drawing is on", on: $state.s.onNote)
+                Tick(title: "Show a tool's shortcut after a few clicks", on: $state.s.hints)
+                Tick(title: "Free the keyboard when I go to an app", on: $state.s.freeKeysOnClick)
+                note("Single-key shortcuts pause so you can type. They return when the pen comes near the tablet. Spotlight and Siri always get the keyboard.")
+            }
         }.padding(22)
+        }
     }
     private func look(_ t: String, _ l: Binding<Look>) -> some View {
         VStack(spacing: 7) {

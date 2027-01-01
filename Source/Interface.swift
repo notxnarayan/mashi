@@ -173,23 +173,39 @@ struct StripView: View {
             Button { tap(f) } label: { face(f, y) }
                 .buttonStyle(PressStyle(on: inHand(f) || state.flyout == f, radius: m.cell / 2)).named(state.flyout == f ? "" : name(f), .right).accessibilityLabel(name(f))
         case .act(.tool(let t)):
-            Button { state.flyout = nil; state.select(t) } label: { glyph(t.symbol, state.tool == t, y, Color(SelectionLayers.blue)) }
-                .buttonStyle(PressStyle(on: state.tool == t, radius: m.cell / 2)).named("Lasso" + key(.tool(t)), .right).accessibilityLabel("Lasso")
+            let on = state.tool == t && !state.pointing
+            Button { state.flyout = nil; state.select(t); learn(.tool(t)) } label: { glyph(t.symbol, on, y, ink(t)) }
+                .buttonStyle(PressStyle(on: on, radius: m.cell / 2)).named(t.title + key(.tool(t)), .right).accessibilityLabel(t.title)
+        case .act(.point):
+            Button { Conductor.shared.perform(.point); learn(.point) } label: { glyph(Action.point.symbol, state.pointing, y, Tone.sky) }
+                .buttonStyle(PressStyle(on: state.pointing, radius: m.cell / 2)).named("Pointer" + key(.point), .right).accessibilityLabel("Pointer")
+        case .act(.more):
+            Button { Conductor.shared.perform(.more) } label: { glyph(Action.more.symbol, false, y) }
+                .buttonStyle(PressStyle(radius: m.cell / 2)).named(state.moreOpen ? "Fewer tools" : "More tools", .right).accessibilityLabel(state.moreOpen ? "Fewer tools" : "More tools")
         case .act(let a):
-            Button { Conductor.shared.perform(a) } label: { glyph(a.symbol, false, y) }
+            Button { Conductor.shared.perform(a); learn(a) } label: { glyph(a.symbol, false, y) }
                 .buttonStyle(PressStyle(radius: m.cell / 2)).named((a == .quit ? "Quit" : a.title) + key(a), .right).accessibilityLabel(a.title)
                 .disabled(a == .undo && !state.canUndo || a == .redo && !state.canRedo || a == .clear && !state.hasInk)
         }
     }
     private func key(_ a: Action) -> String { state.s.keys[a.id].map { "  (\($0.label))" } ?? "" }
+    /// After a few clicks on the same thing, its key.
+    private func learn(_ a: Action) { if let t = state.clicked(a) { Conductor.shared.placeNote(tip: t) } }
+    private func ink(_ t: Tool) -> Color {
+        switch t { case .pen(let k): Color(state.pen(k).color); case .laser: Color(state.s.laser.color); default: Color(SelectionLayers.blue) }
+    }
+    /// The simple strip gives one pen a button of its own, so this one shows another.
+    private var penFace: PenKind { state.compact && state.s.setup.extra == .pen(state.s.lastPen) ? .pen : state.s.lastPen }
     private func name(_ f: Flyout) -> String {
         switch f {
-        case .pens: "Pens"; case .shapes: "Shapes"; case .erasers: "Erasers"; case .colour: "Colour"
+        case .pens: "Pens" + key(.tool(.pen(penFace))); case .shapes: "Shapes" + key(.tool(.shape(state.s.lastShape))); case .erasers: "Erasers" + key(.tool(.eraser(state.s.lastEraser))); case .colour: "Colour"
         case .board: "Board" + key(.board); case .save: "Save"
         }
     }
     private func inHand(_ f: Flyout) -> Bool {
-        switch (f, state.tool) {
+        if state.pointing, f != .board { return false }
+        if state.compact, state.tool == state.s.setup.extra, f != .board { return false }
+        return switch (f, state.tool) {
         case (.pens, .pen), (.shapes, .shape), (.shapes, .text), (.shapes, .laser), (.erasers, .eraser): true
         case (.board, _): state.boardOn
         default: false
@@ -199,16 +215,16 @@ struct StripView: View {
         if state.flyout == f { state.flyout = nil; return }
         switch f {
         case .board: if !state.boardOn { Conductor.shared.perform(.board) }        // opens at once, its paper beside it
-        case .pens: state.select(.pen(state.s.lastPen))
+        case .pens: let k = penFace; state.select(.pen(k)); learn(.tool(.pen(k)))
         case .shapes: if state.tool != .text, state.tool != .laser { state.select(.shape(state.s.lastShape)) }
-        case .erasers: state.select(.eraser(state.s.lastEraser))
+        case .erasers: state.select(.eraser(state.s.lastEraser)); learn(.tool(.eraser(state.s.lastEraser)))
         default: break
         }
         state.flyout = f
     }
     @ViewBuilder private func face(_ f: Flyout, _ y: CGFloat) -> some View {
         switch f {
-        case .pens: glyph(state.s.lastPen.symbol, inHand(f), y, Color(state.pen(state.s.lastPen).color))
+        case .pens: glyph(penFace.symbol, inHand(f), y, Color(state.pen(penFace).color))
         case .shapes:
             if state.tool == .text || state.tool == .laser { glyph(state.tool.symbol, true, y, Color(state.colour)) }
             else { glyph(state.s.lastShape.symbol, inHand(f), y, Color(state.s.shape.color)) }

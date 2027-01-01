@@ -295,6 +295,7 @@ enum Action: Hashable {
     case pageBack, pageNext, pageNew, pageDrop, hand, zoomIn, zoomOut, zoomFit, pdf      // only on the paper board
     case shot, copy, paste
     case ruler, overview, boardSize, ink
+    case point, more                    // the mouse clicks your apps; every tool on the strip
     case ring(String)                   // a circle menu, by id
     case discard, duplicate, letGo      // only live while something is selected
 
@@ -307,7 +308,7 @@ enum Action: Hashable {
         ("Pens", PenKind.allCases.map { .tool(.pen($0)) }),
         ("Shapes", ShapeKind.allCases.map { .tool(.shape($0)) }),
         ("Erasers", EraserKind.allCases.map { .tool(.eraser($0)) } + [.eraserDown, .eraserUp, .eraserDial]),
-        ("Text and pointing", [.tool(.text), .tool(.laser), .ruler]),
+        ("Text and pointing", [.point, .tool(.text), .tool(.laser), .ruler]),
         ("Lasso", [.tool(.lasso), .duplicate, .discard, .letGo, .copy, .paste]),
         ("Page", [.undo, .redo, .clear, .ink, .board, .save, .settings, .quit, .sizeDown, .sizeUp, .dial]),
         ("Board", boardOnly + [.shot]),
@@ -322,6 +323,7 @@ enum Action: Hashable {
         case .tool(.shape(let k)): "shape." + k.rawValue
         case .tool(.eraser(let k)): "eraser." + k.rawValue
         case .tool(.lasso): "lasso"; case .tool(.text): "text"; case .tool(.laser): "laser"; case .ruler: "ruler"; case .overview: "overview"; case .boardSize: "boardSize"; case .ink: "ink"
+        case .point: "point"; case .more: "more"
         case .discard: "discard"; case .duplicate: "duplicate"; case .letGo: "letGo"
         case .colour(let i): "colour.\(i)"
         case .sizeUp: "sizeUp"; case .sizeDown: "sizeDown"; case .eraserUp: "eraserUp"; case .eraserDown: "eraserDown"; case .undo: "undo"; case .redo: "redo"
@@ -338,6 +340,7 @@ enum Action: Hashable {
         case .toggle: "Drawing on / off"
         case .tool(let t): t.title
         case .colour(let i): "Colour \(i + 1)"
+        case .point: "Pointer"; case .more: "More tools"
         case .discard: "Delete"; case .duplicate: "Duplicate"; case .letGo: "Deselect"
         case .sizeUp: "Thicker"; case .sizeDown: "Thinner"; case .eraserUp: "Eraser bigger"; case .eraserDown: "Eraser smaller"; case .undo: "Undo"; case .redo: "Redo"
         case .clear: "Clear all"; case .board: "Board"; case .save: "Save image"; case .settings: "Settings"
@@ -356,6 +359,7 @@ enum Action: Hashable {
         case .toggle: "power"
         case .tool(let t): t.symbol
         case .colour: "circle.fill"
+        case .point: "cursorarrow"; case .more: "ellipsis"
         case .discard: "trash"; case .duplicate: "plus.square.on.square"; case .letGo: "xmark.circle"
         case .sizeUp: "plus"; case .sizeDown: "minus"; case .eraserUp, .eraserDown: "eraser"
         case .undo: "arrow.uturn.backward"; case .redo: "arrow.uturn.forward"; case .clear: "trash"
@@ -372,7 +376,7 @@ enum Action: Hashable {
 
     static let defaults: [String: KeyCombo] = {
         var d: [Action: KeyCombo] = [
-            .toggle: KeyCombo(kVK_ANSI_D, controlKey | optionKey),
+            .toggle: KeyCombo(kVK_ANSI_D, controlKey | optionKey), .point: KeyCombo(kVK_ANSI_M, controlKey | optionKey),
             .tool(.pen(.pen)): KeyCombo(kVK_ANSI_P), .tool(.pen(.pencil)): KeyCombo(kVK_ANSI_N),
             .tool(.pen(.brush)): KeyCombo(kVK_ANSI_B), .tool(.pen(.airbrush)): KeyCombo(kVK_ANSI_G),
             .tool(.pen(.highlighter)): KeyCombo(kVK_ANSI_H), .tool(.pen(.fading)): KeyCombo(kVK_ANSI_F),
@@ -402,6 +406,19 @@ enum Action: Hashable {
 }
 
 // MARK: Everything that is remembered
+
+/// What someone mostly uses Mashi for. It decides the few tools of the simple strip and how Mashi starts out.
+enum Setup: String, Codable, CaseIterable {
+    case study, teaching, drawing
+    var title: String { rawValue.capitalized }
+    var note: String { switch self { case .study: "Notes and working over lessons"; case .teaching: "Pointing things out to others"; case .drawing: "Sketching, with the brush to hand" } }
+    var symbol: String { switch self { case .study: "book"; case .teaching: "person.wave.2"; case .drawing: "paintbrush.pointed" } }
+    var extra: Tool { switch self { case .study: .pen(.highlighter); case .teaching: .laser; case .drawing: .pen(.brush) } }
+    func apply(to s: inout Settings) {
+        s.setup = self; s.simple = true; s.snapShapes = self != .drawing
+        s.tool = .pen(.pen); s.lastPen = .pen
+    }
+}
 
 struct Settings: Codable {
     var pens: [String: PenSettings] = Dictionary(uniqueKeysWithValues: PenKind.allCases.map { ($0.rawValue, .standard($0)) })
@@ -436,13 +453,20 @@ struct Settings: Codable {
     var lightSave = false           // autosave writes only the page that changed
     var perApp = false              // every app has a drawing of its own
     var saved: [SavedPen] = []
+    // For whoever is new
+    var simple = false              // the strip shows a few tools, and More brings the rest
+    var setup = Setup.study         // what those few are for
+    var welcomed = false            // has been asked about the tour
+    var hints = true                // after a few clicks, the key for the same thing
+    var hinted: [String] = []
+    var onNote = true               // a few words by the strip while Mashi is on
     // The tablet in use. The values above and here are its own, the rest wait in `tablets`.
     var otherButton = PenButton.nothing
     var tilt = true
     var speedWidth = false          // for pointers that report no pressure
     var tablet = ""
     var tablets: [String: TabletFeel] = [:]
-    var keysFor = 15                // the version whose shortcuts have been handed out
+    var keysFor = 16                // the version whose shortcuts have been handed out
 
     /// Settings saved by an earlier version keep everything they have. Only what is new gets defaults.
     static func read(_ d: Data) -> Settings? {
@@ -476,7 +500,8 @@ struct Settings: Codable {
             // H for hide where it is free.
             s.keys[Action.ink.id] = [KeyCombo(kVK_ANSI_H), KeyCombo(kVK_ANSI_H, shiftKey)].first { !s.keys.values.contains($0) }
         }
-        s.keysFor = 15
+        if (old["keysFor"] as? Int ?? 0) < 16, s.keys[Action.point.id] == nil, let k = Action.defaults[Action.point.id], !s.keys.values.contains(k) { s.keys[Action.point.id] = k }
+        s.keysFor = 16
         return s
     }
 }
@@ -488,6 +513,25 @@ final class AppState: ObservableObject {
 
     @Published var s: Settings { didSet { scheduleSave() } }
     @Published var drawing = false
+    @Published var pointing = false        // the mouse clicks your apps although Mashi is on
+    @Published var moreOpen = false        // the whole strip, for now
+    @Published var advanced = false        // the rest of the General page
+    var compact: Bool { s.simple && !moreOpen }
+    private var clicks: [String: Int] = [:]
+    /// A tool clicked for the third time has a key worth knowing. Said once for each.
+    func clicked(_ a: Action) -> String? {
+        clicks[a.id, default: 0] += 1
+        guard s.hints, live(a), clicks[a.id] == 3, !s.hinted.contains(a.id), let k = s.keys[a.id] else { return nil }
+        s.hinted.append(a.id); return "Tip: press \(k.label) for \(a.title)"
+    }
+    /// With the simple strip, only the keys of what it shows. A stray letter never brings a tool you have not met.
+    func live(_ a: Action) -> Bool {
+        guard compact else { return true }
+        switch a {
+        case .toggle, .point, .more, .undo, .redo, .colour, .sizeUp, .sizeDown, .settings, .letGo, .ink, .tool(.pen(.pen)), .tool(.eraser(.precise)): return true
+        default: return a == .tool(s.setup.extra) || boardOn && (a.needsBoard || a == .board)
+        }
+    }
     @Published var boardOn = false
     @Published var inkHidden = false
     @Published var boardFull = false       // the board covers the screen, instead of being a small window
@@ -518,7 +562,12 @@ final class AppState: ObservableObject {
 
     private init() {
         if let d = UserDefaults.standard.data(forKey: Self.key) ?? Before.settings(Self.key), let v = Settings.read(d) { s = v }
-        else { s = Settings() }
+        else {
+            s = Settings()
+            #if !SELFTEST
+            Setup.study.apply(to: &s)
+            #endif
+        }
     }
     private func scheduleSave() {
         pending?.cancel()
@@ -533,6 +582,7 @@ final class AppState: ObservableObject {
     var tool: Tool { s.tool }
     func pen(_ k: PenKind) -> PenSettings { s.pens[k.rawValue] ?? .standard(k) }
     func select(_ t: Tool) {
+        if pointing { pointing = false }
         var n = s
         n.tool = t
         switch t {
@@ -554,6 +604,7 @@ final class AppState: ObservableObject {
     }
     func setColour(_ c: RGB) {
         if selected > 0 { recolour(c); return }
+        if pointing { pointing = false }
         var n = s
         switch n.tool {
         case .shape: n.shape.color = c

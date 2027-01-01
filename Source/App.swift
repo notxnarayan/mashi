@@ -45,6 +45,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var tray: QuietPanel?, thumbing: DispatchWorkItem?
     let thumbs = Thumbs(), ruler = Ruler()
     var rulerPanel: QuietPanel?, rulerBack = false
+    var help: QuietPanel?, noteBar: QuietPanel?, tip: String?, tipEnds: DispatchWorkItem?      // see Start.swift
     var front: String?, undressed = false          // the app in front, for drawings of its own
     var picking = false
     /// A tool in hand only for now, and what to go back to.
@@ -79,16 +80,18 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         state.$s.map(\.keys).removeDuplicates().dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.refreshKeys() } }.store(in: &bag)
         state.$recording.removeDuplicates().dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.refreshKeys() } }.store(in: &bag)
-        state.$flyout.removeDuplicates().sink { [weak self] f in DispatchQueue.main.async { self?.showFlyout(f) } }.store(in: &bag)
+        state.$flyout.removeDuplicates().sink { [weak self] f in DispatchQueue.main.async { self?.showFlyout(f); self?.placeNote() } }.store(in: &bag)
         state.$s.map { "\($0.boardTone)\($0.boardPattern)" }.removeDuplicates().dropFirst().sink { [weak self] _ in
             DispatchQueue.main.async { guard let s = self, s.state.boardOn else { return }; (s.pane.map { [$0] } ?? s.overlays).forEach { $0.showBoard(true, s.state.s, animated: false) }; s.refreshThumbs() }
         }.store(in: &bag)
         state.$s.map(\.perApp).removeDuplicates().dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.dress() } }.store(in: &bag)
         // Favourite pens bring shortcuts of their own
         state.$s.map { $0.saved.map(\.id) }.removeDuplicates().dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.refreshKeys() } }.store(in: &bag)
-        state.$s.map { "\($0.position)\($0.largeStrip)" }.removeDuplicates().dropFirst().sink { [weak self] _ in
-            DispatchQueue.main.async { self?.layoutStrip() }
+        state.$s.map { "\($0.position)\($0.largeStrip)\($0.simple)\($0.setup)" }.combineLatest(state.$moreOpen) { "\($0)\($1)" }.removeDuplicates().dropFirst().sink { [weak self] _ in
+            DispatchQueue.main.async { self?.layoutStrip(); self?.refreshKeys() }
         }.store(in: &bag)
+        state.$pointing.removeDuplicates().dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.refreshKeys(); self?.routePointer(); self?.placeNote() } }.store(in: &bag)
+        state.$s.map(\.onNote).removeDuplicates().dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.placeNote() } }.store(in: &bag)
         state.$s.map(\.mouseDraws).removeDuplicates().dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.routePointer() } }.store(in: &bag)
         if last.boardOn { setBoard(true) }
         refreshKeys()
@@ -97,10 +100,8 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         SelfTest.run(self)
         #else
         setDrawing(true)
-        if !state.s.launchedBefore {
-            state.s.launchedBefore = true
-            say("\(state.s.keys[Action.toggle.id]?.label ?? "") turns drawing on and off", for: 5)
-        }
+        if !state.s.welcomed { welcome(choose: !state.s.launchedBefore) }
+        state.s.launchedBefore = true
         #endif
     }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool { setDrawing(true); return false }
@@ -143,7 +144,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
     func wire(_ o: Overlay) {
-            o.canvas.mouseMayDraw = { [weak self] in self?.state.s.mouseDraws ?? false }
+            o.canvas.mouseMayDraw = { [weak self] in self.map { $0.state.s.mouseDraws && !$0.state.pointing } ?? false }
             o.canvas.onSelection = { [weak self, weak o] in self?.selectionChanged(o, $0) }
             o.canvas.onBegin = { [weak self, weak o] in
                 self?.showInk(true, at: true)
@@ -190,7 +191,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         strip.alphaValue = 0
         layoutStrip()
     }
-    private func stripFrame(hidden: Bool = false) -> NSRect {
+    func stripFrame(hidden: Bool = false) -> NSRect {
         let v = (home ?? NSScreen.main ?? NSScreen.screens[0]).free
         let m = StripMetrics(large: state.s.largeStrip)
         let y: CGFloat = switch state.s.position {
@@ -202,7 +203,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     private func layoutStrip() {
         strip.setFrame(stripFrame(hidden: !state.drawing), display: true)
-        strip.invalidateShadow()
+        strip.invalidateShadow(); placeNote()
         if let f = state.flyout, let p = flyouts[f] { p.setFrame(flyoutFrame(f, p.frame.size), display: true) }
     }
 
@@ -235,6 +236,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard on != state.drawing else { return }
         region?.close(nil); letGoOfKeys()
         state.drawing = on
+        if state.pointing { state.pointing = false }
         Names.shared.hide()
         if on {
             showInk(true, at: true)
@@ -260,6 +262,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         state.keysPaused = false
         settingsWindow?.level = on ? .strip : .normal
         refreshKeys(); routePointer(); syncHistory(); refreshStatus(); syncPages(); placePager(); placeTray()
+        placeNote(); Tour.shared.turned(on)
     }
 
     func perform(_ a: Action) {
@@ -276,6 +279,8 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         switch a {
         case .ink: if !busy { showInk(state.inkHidden, say: true) }
         case .toggle: setDrawing(!state.drawing)
+        case .point: setPointing(!state.pointing)
+        case .more: setMore(!state.moreOpen)
         case .tool(let t): if !busy { state.select(t) }
         case .colour(let i): if !busy, state.s.palette.indices.contains(i) { state.setColour(state.s.palette[i]) }
         case .sizeUp, .sizeDown:
@@ -325,6 +330,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     /// The board opens as a small window. `full` covers the screen with it.
     func setBoard(_ on: Bool, full: Bool = false) {
+        if on, full, state.pointing { state.pointing = false }
         guard !sheets.contains(where: { $0.canvas.isDrawing }) else { return }
         Names.shared.hide()
         dropped = nil; sheets.forEach { $0.canvas.hand = .away }
@@ -433,8 +439,10 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if state.recording != nil { HotKeys.shared.register([], keys: [:]); return }
         // While a note is being typed every letter belongs to it.
         // And with Spotlight or Siri open, to them.
+        // The pointer is for working in your apps, so their letters are theirs.
+        if state.pointing { HotKeys.shared.register([.toggle, .point], keys: state.s.keys); return }
         if state.typing || guest != nil { HotKeys.shared.register([.toggle], keys: state.s.keys); return }
-        HotKeys.shared.register(state.drawing && !state.keysPaused && settingsWindow?.isKeyWindow != true ? state.allActions.filter { (state.selected > 0 || !$0.needsSelection) && (state.boardOn || !$0.needsBoard) && !($0 == .copy && copyAway) } : [.toggle], keys: state.s.keys)
+        HotKeys.shared.register(state.drawing && !state.keysPaused && settingsWindow?.isKeyWindow != true ? state.allActions.filter { state.live($0) && (state.selected > 0 || !$0.needsSelection) && (state.boardOn || !$0.needsBoard) && !($0 == .copy && copyAway) } : [.toggle], keys: state.s.keys)
         refreshStatus()
     }
 
@@ -478,7 +486,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// The sheet only catches the pointer while the pen is near the tablet. Otherwise clicks
     /// fall through to whatever is underneath.
     func routePointer() {
-        let catches = state.drawing && (penNear || state.s.mouseDraws || state.boardFull)
+        let catches = state.drawing && !state.pointing && (penNear || state.s.mouseDraws || state.boardFull)
         for o in overlays where !o.canvas.isDrawing && o.panel.ignoresMouseEvents == catches { o.panel.ignoresMouseEvents = !catches }
         if !catches, state.drawing { NSCursor.arrow.show() }
     }
@@ -538,6 +546,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let m = NSMenu()
         let t = m.addItem(withTitle: (state.drawing ? "Stop drawing" : "Start drawing") + "   " + (state.s.keys[Action.toggle.id]?.label ?? ""), action: #selector(menuToggle), keyEquivalent: "")
         let s = m.addItem(withTitle: "Settings…", action: #selector(menuSettings), keyEquivalent: "")
+        let h = m.addItem(withTitle: "Tutorial", action: #selector(menuTour), keyEquivalent: ""); h.target = self
         m.addItem(.separator())
         m.addItem(withTitle: "Quit Mashi", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         t.target = self; s.target = self
@@ -545,6 +554,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         status.button?.appearsDisabled = !state.drawing
     }
     @objc private func menuToggle() { setDrawing(!state.drawing) }
+    @objc private func menuTour() { startTour() }
     @objc private func menuSettings() { openSettings() }
 
     // MARK: Settings
