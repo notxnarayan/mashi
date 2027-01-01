@@ -9,7 +9,7 @@ app=(Before.swift Model.swift Letters.swift Engine.swift Texture.swift Canvas.sw
 flags=(-swift-version 5 -parse-as-library -target arm64-apple-macosx26.0 -O -wmo -num-threads 8)
 
 if [[ $1 == test ]]; then
-  swiftc $flags -D SELFTEST $PWD/${^app} SelfTest.swift NewTests.swift LongTests.swift MixTests.swift MoreTests.swift NextTests.swift -o "$work/mashi-test"
+  swiftc $flags -D SELFTEST $PWD/${^app} SelfTest.swift NewTests.swift LongTests.swift MixTests.swift MoreTests.swift NextTests.swift StartTests.swift -o "$work/mashi-test"
   MASHI_OUT=${2:-$work} "$work/mashi-test"
   exit
 fi

@@ -537,6 +537,7 @@ enum SelfTest {
         case "here": here(a)
         case "edges": edges(a)
         case "wave": wave(a)
+        case "start": start(a)
         case "plate": plate(a)
         case "guests": guests(a)
         case "names": names(a)

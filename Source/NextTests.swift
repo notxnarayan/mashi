@@ -141,7 +141,7 @@ extension SelfTest {
         a.strip.contentView!.layoutSubtreeIfNeeded(); pump(0.2)
         let s = spots(a.strip.contentView!).sorted { $0.convert($0.bounds, to: nil).midY > $1.convert($1.bounds, to: nil).midY }
         print("     ", s.map(\.name).joined(separator: " | "))
-        check("every icon on the strip has a name (\(s.count))", s.count == 12 && s.allSatisfy { !$0.name.isEmpty && $0.name.count < 24 })
+        check("every icon on the strip has a name (\(s.count))", s.count == 13 && s.allSatisfy { !$0.name.isEmpty && $0.name.count < 24 })
         check("each notices the pointer with any app in front", s.allSatisfy { $0.updateTrackingAreas(); return $0.trackingAreas.contains { $0.options.contains(.activeAlways) } })
         s[0].mouseEntered(with: enter()); pump(0.15); check("not at once", Names.shared.panel == nil); pump(0.6)
         let p = Names.shared.panel; check("then it shows beside the icon", Names.shared.text == s[0].name && p != nil && p!.frame.minX > a.strip.frame.maxX && abs(p!.frame.midY - a.strip.convertToScreen(s[0].convert(s[0].bounds, to: nil)).midY) < 2 && p!.ignoresMouseEvents); live("name")
@@ -175,7 +175,7 @@ extension SelfTest {
         check("⌘W closes it", w.performKeyEquivalent(with: e) && !w.isVisible)
         // Settings kept by 1.3
         var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as! [String: Any]; old["glassGrain"] = 0.4; old["keysFor"] = 13; var k = old["keys"] as! [String: Any]; k["boardSize"] = nil; old["keys"] = k
-        let r = Settings.read(try! JSONSerialization.data(withJSONObject: old)); check("settings from 1.3 open, with a key for full screen", r?.keys["boardSize"] == Action.defaults["boardSize"] && r?.keysFor == 15)
+        let r = Settings.read(try! JSONSerialization.data(withJSONObject: old)); check("settings from 1.3 open, with a key for full screen", r?.keys["boardSize"] == Action.defaults["boardSize"] && r?.keysFor == 16)
         k["ruler"] = ["code": 3, "mods": 512]; old["keys"] = k; let r2 = Settings.read(try! JSONSerialization.data(withJSONObject: old)); check("never taking one of yours", r2?.keys["boardSize"] == nil && r2?.keys["ruler"] == KeyCombo(3, 512))
         done()
     }
@@ -270,9 +270,9 @@ extension SelfTest {
         }
         var q = Look(); q.opacity = 0.8; q.style = .clear; check("plain and glass each keep their own opacity", q.opacity == 0.6 && { q.opacity = 0.3; q.style = .plain; return q.opacity == 0.8 }() && Look(solid: 0.1).opacity == 0.75)
         // The real button
-        st.s.hubLook = Look(style: .thick, dark: 0.5); a.settingsWindow?.contentView = a.settingsPage(.general); pump(0.5); live("look-page", only: a.settingsWindow, clear: false)
+        st.s.hubLook = Look(style: .thick, dark: 0.5); st.advanced = true; a.settingsWindow?.contentView = a.settingsPage(.general); pump(0.5); live("look-page", only: a.settingsWindow, clear: false)
         func press(_ x: CGFloat, _ y: CGFloat) { let w = a.settingsWindow!; drag(w, CGPoint(x: x, y: w.frame.height - y), CGPoint(x: x, y: w.frame.height - y), wait: 0.05); pump(0.3) }
-        let before = st.s.settingsLook; for y in stride(from: CGFloat(181), to: 205, by: 6) where st.s.settingsLook == before { press(790, y) }
+        let before = st.s.settingsLook; for y in stride(from: CGFloat(540), to: 620, by: 6) where st.s.settingsLook == before { press(790, y) }
         check("the button makes both the same (\(st.s.settingsLook.style.title))", st.s.settingsLook == st.s.hubLook && st.s.hubLook == Look(style: .thick, dark: 0.5))
         let kept = Settings.read(try! JSONEncoder().encode(st.s)); check("both are remembered", kept?.hubLook == st.s.hubLook && kept?.settingsLook == st.s.settingsLook)
         var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings())) as! [String: Any]; old["hubLook"] = nil; old["settingsLook"] = nil; old["glass"] = "clear"; old["glassOpacity"] = 0.6; let n14 = Settings.read(try! JSONSerialization.data(withJSONObject: old)); check("settings from 1.4 start plain", n14?.hubLook == Look() && n14?.settingsLook == Look())
