@@ -1,0 +1,37 @@
+name: Windows
+on:
+  push: { branches: [main], paths: ["Windows/**", ".github/workflows/windows.yml"] }
+  pull_request: { paths: ["Windows/**"] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: Build
+        run: dotnet publish Windows/Mashi.csproj -c Release -o out/app
+      - name: Build the self-test
+        run: dotnet build Windows/Mashi.csproj -c Release -p:SelfTest=true -p:PublishSingleFile=false -o out/test
+      - name: Draw with it
+        shell: pwsh
+        run: |
+          Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize EnableTransparency 1 -ErrorAction SilentlyContinue
+          # A new Windows 11 account opens on a full-screen welcome page
+          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep 15
+          Get-Process msedge, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          $p = Start-Process out/test/Mashi.exe -ArgumentList "$PWD\shots" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); "Took too long" }
+          Get-Content shots/results.txt
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ matrix.os }}", path: shots }
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'windows-latest'
+        with: { name: Mashi-Windows, path: out/app/Mashi.exe }
