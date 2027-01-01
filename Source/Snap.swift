@@ -111,3 +111,38 @@ enum Snap {
         return m.spaced(n)
     }
 }
+
+/// A clean shape, drawn by the pen that drew the rough one: the same grain, nib, width and strength.
+struct Tidied {
+    var found: Snap.Found { didSet { kind = Tidied.made(found, style, pen) } }
+    private(set) var kind: ItemKind
+    private let style: InkStyle, pen: Sample
+
+    init(_ f: Snap.Found, like rough: [Sample], _ st: InkStyle) {
+        let n = CGFloat(max(1, rough.count))
+        found = f; style = st
+        pen = Sample(p: .zero, r: max(0.5, rough.map(\.r).reduce(0, +) / n), a: rough.map(\.a).reduce(0, +) / n)
+        kind = Tidied.made(f, st, pen)
+    }
+
+    func draw(_ ctx: CGContext, clip: CGRect) {
+        switch kind {
+        case .ink(let st, let s): Ink.draw(ctx, s, st, clip: clip)
+        case .shape(let k, let st, let a, let b, let t): ShapeInk.draw(ctx, k, st, a, b, t, clip: clip)
+        default: break
+        }
+    }
+
+    private static func made(_ f: Snap.Found, _ st: InkStyle, _ pen: Sample) -> ItemKind {
+        if case .round = st.nib, st.texture <= 0.01, pen.a > 0.985 {      // an even line is the same either way
+            return .shape(f.kind, ShapeSettings(color: st.color, size: Double(min(60, pen.r * 2)), opacity: Double(st.opacity)), f.a, f.b, f.t)
+        }
+        let line = ShapeInk.line(f.kind, width: pen.r * 2, f.a, f.b).map { $0.applying(f.t) }, step = max(1.5, pen.r * 0.5)
+        var s = [Sample(p: line[0], r: pen.r, a: pen.a)]
+        for (a, b) in zip(line, line.dropFirst()) {
+            let n = max(1, Int((a.distance(b) / step).rounded(.up)))
+            for i in 1...n { let t = CGFloat(i) / CGFloat(n); s.append(Sample(p: CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t), r: pen.r, a: pen.a)) }
+        }
+        return .ink(st, s)
+    }
+}

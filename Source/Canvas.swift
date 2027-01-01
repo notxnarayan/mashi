@@ -69,7 +69,7 @@ final class CanvasView: NSView {
         case strokes(CGPoint, touched: Bool)
         case area([CGPoint], selects: Bool)
         case grab(Pose.Grip, from: CGPoint, CGAffineTransform)
-        case snapped(Snap.Found, ShapeSettings, from: CGPoint)
+        case snapped(Tidied, from: CGPoint)
         case pan(from: CGPoint, Sight)
         case laser
         case ruler(Ruler.Part, from: CGPoint, center: CGPoint, angle: CGFloat)
@@ -237,7 +237,7 @@ final class CanvasView: NSView {
         switch live {
         case .ink(let b, _): Ink.draw(ctx, b.all, b.style, clip: r)
         case .shape(let k, let st, let a, let b): ShapeInk.draw(ctx, k, st, a, b, clip: r)
-        case .snapped(let f, let st, _): ShapeInk.draw(ctx, f.kind, st, f.a, f.b, f.t, clip: r)
+        case .snapped(let s, _): s.draw(ctx, clip: r)
         case .area(let pts, _) where pts.count > 1:
             ctx.addLines(between: pts); ctx.closePath()
             let p = ctx.path!
@@ -493,10 +493,7 @@ final class CanvasView: NSView {
             s.rest.since = .infinity                 // asked once for each rest
             guard let f = Snap.read(s.trail) else { return }
             t.invalidate()
-            let all = b.all, wide = all.map(\.r).reduce(0, +) / CGFloat(max(1, all.count)) * 2
-            var st = ShapeSettings()
-            st.color = b.style.color; st.opacity = Double(b.style.opacity); st.size = min(60, max(1, Double(wide)))
-            s.live = .snapped(f, st, from: s.rest.at); s.needsDisplay = true
+            s.live = .snapped(Tidied(f, like: b.all, b.style), from: s.rest.at); s.needsDisplay = true
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         }
         RunLoop.main.add(resting!, forMode: .common)
@@ -512,10 +509,10 @@ final class CanvasView: NSView {
                 trail.append(p)
                 if rest.at.distance(p) > 3.5 { rest = (p, CACurrentMediaTime()) }
             }
-        case .snapped(var f, let st, let from):
-            guard f.kind.isOpen, from.distance(p) > 7 else { return }      // the end of a line can still be placed
-            f.b = flags.contains(.shift) ? ShapeInk.constrain(f.kind, f.a, p) : p
-            live = .snapped(f, st, from: from); needsDisplay = true
+        case .snapped(var s, let from):
+            guard s.found.kind.isOpen, from.distance(p) > 7 else { return }      // the end of a line can still be placed
+            s.found.b = flags.contains(.shift) ? ShapeInk.constrain(s.found.kind, s.found.a, p) : p
+            live = .snapped(s, from: from); needsDisplay = true
         case .pan(let from, let was): look(Sight(zoom: was.zoom, x: was.x + p.x - from.x, y: was.y + p.y - from.y))
         case .shape(let k, let st, let a, let old):
             let q = flags.contains(.shift) != st.regular ? ShapeInk.constrain(k, a, p) : p
@@ -559,7 +556,7 @@ final class CanvasView: NSView {
         case .shape(let k, let st, let a, let b):
             live = .none
             if a.distance(b) > 2 { commit(kept(Item(.shape(k, st, a, b, .identity)))) } else { needsDisplay = true }
-        case .snapped(let f, let st, _): live = .none; commit(kept(Item(.shape(f.kind, st, f.a, f.b, f.t)))); needsDisplay = true; Tour.shared.drew(snapped: true)
+        case .snapped(let s, _): live = .none; commit(kept(Item(s.kind))); needsDisplay = true; Tour.shared.drew(snapped: true)
         case .pan:
             live = .none; if hand == .once { hand = .away } else { aim() }
             if !selection.isEmpty { onSelection(seen) }

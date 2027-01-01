@@ -750,6 +750,21 @@ enum ShapeInk {
         return m
     }
 
+    /// The outline as one line, the way a pen would draw it without lifting.
+    static func line(_ k: ShapeKind, width: CGFloat, _ a: CGPoint, _ b: CGPoint) -> [CGPoint] {
+        var st = ShapeSettings(); st.size = Double(width)
+        func corners(_ p: CGPath) -> [CGPoint] { var c: [CGPoint] = []; p.applyWithBlock { if $0.pointee.type == .moveToPoint || $0.pointee.type == .addLineToPoint { c.append($0.pointee.points[0]) } }; return c }
+        let p = path(k, st, a, b)
+        if k == .ellipse {
+            let r = p.boundingBoxOfPath, n = max(72, Int((r.width + r.height) / 2))
+            return (0...n).map { let t = CGFloat($0 % n) / CGFloat(n) * 2 * .pi; return CGPoint(x: r.midX + cos(t) * r.width / 2, y: r.midY + sin(t) * r.height / 2) }
+        }
+        let c = corners(p)
+        guard k.isOpen else { return c + [c[0]] }
+        guard let h = heads(k, st, a, b).map(corners) else { return c }
+        return (k == .doubleArrow ? [h[3], a, h[5]] : []) + [a, b, h[0], b, h[2]]
+    }
+
     static func bounds(_ k: ShapeKind, _ st: ShapeSettings, _ a: CGPoint, _ b: CGPoint) -> CGRect {
         let pad = k == .arrow || k == .doubleArrow ? st.size * 3.6 + 12 : st.size * 2.2 + 3
         return CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y)).insetBy(dx: -pad, dy: -pad)
