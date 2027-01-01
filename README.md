@@ -99,8 +99,12 @@ Not sure about that warning? Read the next part first.
 <details><summary>Install with Homebrew</summary>
 
 ```bash
+brew tap notxnarayan/tap
+brew trust --cask notxnarayan/tap/mashi
 brew install --cask notxnarayan/tap/mashi
 ```
+The second line tells Homebrew that you trust this app. If your Homebrew says it does not know `trust`, skip that line.
+
 Steps 3 and 4 above are still needed the first time.
 </details>
 
