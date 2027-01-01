@@ -155,6 +155,8 @@ These work while Mashi is on. All of them can be changed in Settings.
 | <kbd>R</kbd> | Rectangle | <kbd>Q</kbd> | Circle menu |
 | <kbd>Shift</kbd> <kbd>L</kbd> | Laser pointer | <kbd>,</kbd> | Settings |
 
+See [all the keys](docs/keys.md).
+
 ## Questions
 
 <details><summary><b>I can't type in my app any more</b></summary>
