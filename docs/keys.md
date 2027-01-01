@@ -61,7 +61,7 @@ These are the default keys while Mashi is on. Every one can be changed in Settin
 | <kbd>Delete</kbd> | Delete (while something is selected) |
 | <kbd>Esc</kbd> | Deselect (while something is selected) |
 | <kbd>Command</kbd> <kbd>C</kbd> | Copy |
-| <kbd>Command</kbd> <kbd>V</kbd> | Paste |
+| <kbd>Command</kbd> <kbd>V</kbd> | Paste (while the board is open) |
 
 ## Page
 
@@ -73,6 +73,7 @@ These are the default keys while Mashi is on. Every one can be changed in Settin
 | <kbd>Shift</kbd> <kbd>H</kbd> | Hide drawings |
 | <kbd>K</kbd> | Board |
 | <kbd>Shift</kbd> <kbd>S</kbd> | Save image |
+| <kbd>Shift</kbd> <kbd>K</kbd> | Screenshot |
 | <kbd>,</kbd> | Settings |
 | <kbd>[</kbd> | Thinner |
 | <kbd>]</kbd> | Thicker |
@@ -93,7 +94,6 @@ These only work on the paper board.
 | <kbd>-</kbd> | Zoom out |
 | <kbd>=</kbd> | Zoom in |
 | <kbd>0</kbd> | Actual size |
-| <kbd>Shift</kbd> <kbd>K</kbd> | Screenshot |
 
 ## Colours and circle menus
 
