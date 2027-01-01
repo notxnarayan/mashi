@@ -275,14 +275,15 @@ public class Sheet {
                 break; }
             case 0x24A: Hover(null); break;
             case 0x24C: if (Busy && byPen) End(); held = 0; break;
-            case 0x201: if (FromPen() || !Conductor.Me.MouseMayDraw && !Conductor.Me.RingOpen && Ruler?.Part(Mouse(lp)) is null or 0 && !Pane) return IntPtr.Zero; if (!Conductor.Me.MouseMayDraw && !Conductor.Me.RingOpen && Pane && Zone(Mouse(lp)) == 0) return IntPtr.Zero; byPen = false; SetCapture(n); Press(Mouse(lp), 0.7f, false, false, false, 0); return IntPtr.Zero;
-            case 0x204: if (FromPen() || !Conductor.Me.MouseMayDraw) return IntPtr.Zero; byPen = false; SetCapture(n); Press(Mouse(lp), 0.7f, false, true, false, 0); return IntPtr.Zero;
-            case 0x200: if (FromPen()) return IntPtr.Zero; if (Busy && !byPen) Move(Mouse(lp), 0.7f, 0); else if (!Busy && Conductor.Me.MouseMayDraw) Hover(Mouse(lp)); return IntPtr.Zero;
-            case 0x202: case 0x205: ReleaseCapture(); if (!byPen) Lift(); return IntPtr.Zero;
+            case 0x201: if (FromPen() || !Conductor.Me.MouseMayDraw && !Conductor.Me.RingOpen && Ruler?.Part(Mouse(lp)) is null or 0 && !Pane) return IntPtr.Zero; if (!Conductor.Me.MouseMayDraw && !Conductor.Me.RingOpen && Pane && Zone(Mouse(lp)) == 0) return IntPtr.Zero; byPen = false; SetCapture(n); Press(lastMouse = Mouse(lp), 0.7f, false, false, false, 0); return IntPtr.Zero;
+            case 0x204: if (FromPen() || !Conductor.Me.MouseMayDraw) return IntPtr.Zero; byPen = false; SetCapture(n); Press(lastMouse = Mouse(lp), 0.7f, false, true, false, 0); return IntPtr.Zero;
+            case 0x200: if (FromPen()) return IntPtr.Zero; if (Busy && !byPen) Move(lastMouse = Mouse(lp), 0.7f, 0); else if (!Busy && Conductor.Me.MouseMayDraw) Hover(Mouse(lp)); return IntPtr.Zero;
+            case 0x202: case 0x205: ReleaseCapture(); if (!byPen) { var v = Mouse(lp); if (Busy && Geo.Dist(v, lastMouse) > 0.5f) Move(v, 0.7f, 0); Lift(); } return IntPtr.Zero; // Windows can skip the last move of a fast flick
             case 0x20A when Board: { int d = (short)(wp.ToInt64() >> 16 & 0xFFFF); if ((GetAsyncKeyState(0x11) & 0x8000) != 0) Zoom(d > 0 ? 1.12f : 1 / 1.12f, ToView((short)(lp.ToInt64() & 0xFFFF), (short)(lp.ToInt64() >> 16 & 0xFFFF))); else { Page.At = Shift() ? new(Page.At.X + d * 0.5f, Page.At.Y) : new(Page.At.X, Page.At.Y + d * 0.5f); Rebuild(); } Conductor.Me.Sighted(); return IntPtr.Zero; }
         }
         return DefWindowProcW(n, m, wp, lp);
     }
+    SKPoint lastMouse; // where the mouse was last heard, in view points
     SKPoint Mouse(IntPtr lp) => new((short)(lp.ToInt64() & 0xFFFF) / Scale, (short)(lp.ToInt64() >> 16 & 0xFFFF) / Scale);
     void Press(SKPoint v, float pressure, bool pen, bool erase, bool hand, float lean) { if (Conductor.Me.Pressed(this, v)) return; Begin(v, pressure, pen, erase, hand, lean); }
     void Lift() { if (Busy) End(); Conductor.Me.Lifted(); }

@@ -22,6 +22,7 @@ public static class Tests {
     static void Save() => File.WriteAllLines(Path.Combine(folder, "results.txt"), log);
     [StructLayout(LayoutKind.Sequential)] struct MI { public uint Type; int pad; public int X, Y; public uint Data, Flags, Time; public IntPtr Extra; }
     [StructLayout(LayoutKind.Sequential)] struct KI { public uint Type; int pad; public ushort Vk, Scan; public uint Flags, Time; public IntPtr Extra; ulong tail; }
+    [DllImport("user32")] static extern IntPtr SendMessageW(IntPtr h, uint m, IntPtr w, IntPtr l);
     [DllImport("user32", SetLastError = true)] static extern unsafe uint SendInput(uint n, void* p, int size);
     [DllImport("user32", SetLastError = true)] static extern IntPtr CreateSyntheticPointerDevice(int type, uint max, int feedback);
     [StructLayout(LayoutKind.Sequential)] unsafe struct PT { public int Type; int pad; public POINTER_PEN_INFO Pen; fixed byte rest[24]; }
@@ -52,6 +53,7 @@ public static class Tests {
 
         Check("drawing is on", C.Drawing); Check("strip is there", C.Strip.Shown && C.Strip.Box.Width > 20, C.Strip.Box.Width + "x" + C.Strip.Box.Height); var keys = C.KeysOn.Count; Check("keys are taken", keys > 10 && C.TakenElsewhere.Count == 0, keys + " on, refused: " + string.Join(" ", C.TakenElsewhere)); await Shot("start");
         await Drag(At(Enumerable.Range(0, 60).Select(i => (320 + i * 4.0, 180 + Math.Sin(i * 0.3) * 22)))); Check("mouse draws", n() == 1, n());
+        { IntPtr At2(double x, double y) => new(((int)(y * z) << 16) | ((int)(x * z) & 0xFFFF)); var h = sheet().Hwnd; SendMessageW(h, 0x201, new(1), At2(400, 300)); SendMessageW(h, 0x200, new(1), At2(430, 300)); SendMessageW(h, 0x202, IntPtr.Zero, At2(480, 300)); float end = sheet().Page.Items.Last().Bounds.Right; Check("a fast flick reaches where it was let go", n() == 2 && end > 475, end); await Key('Z'); await Task.Delay(100); }
         pen = CreateSyntheticPointerDevice(3, 1, 1); Check("test pen made", pen != IntPtr.Zero, Marshal.GetLastWin32Error());
         if (pen != IntPtr.Zero) { bool sent = await PenStroke(Enumerable.Range(0, 60).Select(i => (X(320 + i * 4.0), Y(250), 0.1 + 0.9 * i / 60))); Check("pen input accepted", sent, Marshal.GetLastWin32Error()); var k = sheet().Page.Items.LastOrDefault(); Check("pen draws", n() == 2, n()); if (n() == 2) { float thin = k.S[4].R, wide = k.S[^5].R; Check("pressure changes the width", wide > thin * 1.8f, $"{thin:0.00} to {wide:0.00}"); } Check("only the pen drew, not its mouse shadow", n() == 2, n()); Check("a found pen hands clicks back to the mouse", !s.MouseDraws && s.MouseChosen); s.MouseChosen = true; s.MouseDraws = true; await Task.Delay(1900); C.Route(); C.Tell(); }
         int before = n(); await Drag(At(Round(480, 400, 62)), 650); var last = sheet().Page.Items.LastOrDefault(); Check("rough circle held still becomes clean", n() == before + 1 && last?.Kind == ItemKind.Shape && last.Shape == ShapeKind.Ellipse, last?.Kind + " " + last?.Shape);
