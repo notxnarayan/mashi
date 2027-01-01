@@ -32,6 +32,26 @@ extension SelfTest {
         pump(1.9); check("a pen left lying gives the clicks back by itself", o.panel.ignoresMouseEvents); see(); flips = 0; let there = cur; for i in 0..<60 { pen(CGPoint(x: there.x + CGFloat(i % 3 - 1), y: there.y)); pump(0.008) }; check("and stays out of the way", flips == 0)
         pen(CGPoint(x: 300, y: 700)); check("put down somewhere else it draws at once", !o.panel.ignoresMouseEvents); pen(CGPoint(x: 300, y: 700), .leftMouseDown); flips = 0; for _ in 0..<10 { finger() }; pump(2); check("a pen pressed and held still keeps its turn", flips == 0 && !o.panel.ignoresMouseEvents); pen(CGPoint(x: 300, y: 700), .leftMouseUp)
         pump(0.3); finger(); check("after it, the trackpad takes over on its first move", o.panel.ignoresMouseEvents)
+        // Two fingers scroll while the pen lies there and is jogged, even hard enough to press.
+        func scroll(_ phase: Int64) { let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: 3, wheel2: 0, wheel3: 0)!; e.location = CGPoint(x: cur.x, y: NSScreen.screens[0].frame.height - cur.y)
+            e.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1); e.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase); a.sense(NSEvent(cgEvent: e)!, outside: true); see() }
+        var lay = CGPoint(x: 902, y: 302)
+        func jog(_ t: CGEventType, _ q: CGPoint) { let e = raw(t, q, pen: true, 0.3, d: CGPoint(x: q.x - lay.x, y: q.y - lay.y)); lay = q; a.sense(e, outside: o.panel.ignoresMouseEvents); if t == .leftMouseDown { c.mouseDown(with: e) } else if t == .leftMouseUp { c.mouseUp(with: e) }; see() }
+        let spot = CGPoint(x: 902, y: 302), drawn = c.page.items.count; pen(spot); pump(1.9); for _ in 0..<5 { finger(); pump(0.01) }; flips = 0
+        check("nothing is in the way before you scroll", a.shield?.isVisible != true); scroll(1); jog(.mouseMoved, spot)
+        check("while you scroll, the spot the pen lies on is covered", a.shield?.isVisible == true && a.shield!.frame.contains(CGPoint(x: spot.x + Stage.away, y: spot.y)) && a.shield!.frame.width < 100 && a.shield!.ignoresMouseEvents == false)
+        for i in 0..<60 { scroll(2); jog(.mouseMoved, CGPoint(x: spot.x + CGFloat(i % 4) * 7, y: spot.y)); if i % 15 == 7 { jog(.leftMouseDown, spot); jog(.leftMouseUp, spot) }; pump(0.004) }
+        check("a pen jogged while you scroll takes nothing over (\(flips) switches)", flips == 0 && o.panel.ignoresMouseEvents)
+        check("and draws nothing", !c.isDrawing && c.page.items.count == drawn)
+        scroll(4); check("the cover goes as the fingers lift", a.shield?.isVisible == false)
+        jog(.leftMouseDown, spot); jog(.leftMouseUp, spot); check("a knock just after is no press either", flips == 0 && c.page.items.count == drawn)
+        scroll(1); for i in 1...6 { pen(CGPoint(x: 902 + CGFloat(i) * 9, y: 302)) }; check("really picked up in the middle of a scroll, it takes over", !o.panel.ignoresMouseEvents && a.shield?.isVisible == false); scroll(4); pen(spot); pump(1.9); finger()
+        scroll(1); scroll(2); pump(0.9); check("a scroll whose end is lost leaves no cover behind", a.shield?.isVisible == false)
+        for i in 1...8 { pen(CGPoint(x: 902 + CGFloat(i) * 3, y: 302)) }; check("picked up again, the pen is back at once", !o.panel.ignoresMouseEvents)
+        pen(cur, .leftMouseDown); check("and its press counts", !a.turns.stray); pen(cur, .leftMouseUp)
+        flips = 0; for i in 1...20 { pen(CGPoint(x: cur.x + 3, y: cur.y)); if i % 3 == 0 { scroll(2) } }; check("a palm that scrolls does not take the pen away while it moves", flips == 0); scroll(4)
+        pump(0.35); scroll(1); check("put down, scrolling gives the pointer back straight away", o.panel.ignoresMouseEvents); scroll(4)
+        pump(0.5); a.sense(raw(.leftMouseDown, cur, pen: false), outside: true); check("a real trackpad click is never called stray", !a.turns.stray); a.sense(raw(.leftMouseUp, cur, pen: false), outside: true)
         // A tablet that works like a mouse: its pen moves on from wherever the pointer is.
         flips = 0; for i in 0..<60 { finger(); cur.x += CGFloat(i % 2 * 2 - 1); a.sense(raw(.mouseMoved, cur, pen: true, d: CGPoint(x: CGFloat(i % 2 * 2 - 1), y: 0)), outside: true); see(); pump(0.002) }; check("the same for tablets set to work like a mouse (\(flips))", flips == 0)
         // Hovering at the edge of its reach

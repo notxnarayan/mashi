@@ -46,6 +46,7 @@ final class CanvasView: NSView {
     var onSelection: (Pose?) -> Void = { _ in }
     /// Whether a non-tablet pointer may draw right now.
     var mouseMayDraw: () -> Bool = { true }
+    var isStray: () -> Bool = { false }            // the press came from a pen nobody was holding
     var onChange: () -> Void = {}
     var onBegin: () -> Void = {}
     var onEnd: () -> Void = {}
@@ -647,6 +648,7 @@ final class CanvasView: NSView {
     }
     private func down(_ e: NSEvent, erase: Bool) {
         let t = Stylus.shared.read(e)
+        if t.isPen, isStray() { return }
         guard !isDrawing, t.isPen || mouseMayDraw() || !erase && ruler?.part(at: place(e)) != nil else { if note != nil { finishNote() }; return }
         byPen = t.isPen; lastOwn = CACurrentMediaTime()
         if hand != .away, page.moves { grabPage(e); return }
@@ -673,7 +675,7 @@ final class CanvasView: NSView {
 
     // The buttons on the pen's barrel
     private func press(_ b: PenButton, _ e: NSEvent) {
-        guard !isDrawing, side == .nothing else { return }
+        guard !isDrawing, side == .nothing, !(CanvasView.isPen(e) && isStray()) else { return }
         switch b {
         case .erase: down(e, erase: true)
         case .hand: if page.moves, CanvasView.isPen(e) || mouseMayDraw() { byPen = CanvasView.isPen(e); lastOwn = CACurrentMediaTime(); grabPage(e) }

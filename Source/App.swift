@@ -32,6 +32,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var monitors: [Any] = []
     let turns = Turns()
     private var looking: DispatchWorkItem?
+    private(set) var shield: QuietPanel?, shieldOff = false
     private var penNear: Bool { turns.pen }
     weak var lastUsed: Overlay?
     var pane: Overlay?                             // the board, while it is a small window
@@ -145,6 +146,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     func wire(_ o: Overlay) {
             o.canvas.mouseMayDraw = { [weak self] in self.map { $0.state.s.mouseDraws && !$0.state.pointing } ?? false }
+            o.canvas.isStray = { [weak self] in self?.turns.stray ?? false }
             o.canvas.onSelection = { [weak self, weak o] in self?.selectionChanged(o, $0) }
             o.canvas.onBegin = { [weak self, weak o] in
                 self?.showInk(true, at: true)
@@ -491,7 +493,7 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if !catches, state.drawing { NSCursor.arrow.show() }
     }
     private func watchPointer() {
-        let mask: NSEvent.EventTypeMask = [.tabletProximity, .tabletPoint, .mouseMoved, .leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .rightMouseUp, .rightMouseDragged, .otherMouseDown, .otherMouseUp, .otherMouseDragged]
+        let mask: NSEvent.EventTypeMask = [.tabletProximity, .tabletPoint, .mouseMoved, .leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .rightMouseUp, .rightMouseDragged, .otherMouseDown, .otherMouseUp, .otherMouseDragged, .scrollWheel]
         if let m = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] in self?.sense($0, outside: true) }) { monitors.append(m) }
         if let m = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] in self?.sense($0, outside: false); return $0 }) { monitors.append(m) }
     }
@@ -500,6 +502,9 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func sense(_ e: NSEvent, outside: Bool) {
         Stylus.shared.note(e)
+        if e.type == .scrollWheel, e.phase == .began { shieldOff = false }
+        // A scroll belongs to the window it began in. Should one reach the shield all the same, the shield gives way.
+        if e.type == .scrollWheel, let w = shield, w.isVisible, e.window === w { shieldOff = true }
         let near = CanvasView.isPen(e)
         if near, !state.s.mouseChosen {
             state.s.mouseChosen = true; state.s.mouseDraws = false
@@ -520,10 +525,21 @@ final class Conductor: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard state.drawing, state.s.freeKeysOnClick, !penNear, !state.keysPaused, ProcessInfo.processInfo.systemUptime - since > 1.2 else { return }
         letGoOfKeys(); state.keysPaused = true; refreshKeys()
     }
+    /// A pen lying on the tablet can be jogged into a click while you scroll, and macOS sends that to whatever is
+    /// under it. So while fingers scroll, a small clear window lies there and takes it.
+    private func placeShield() {
+        guard state.drawing, !shieldOff, let p = turns.lying else { if shield?.isVisible == true { shield!.orderOut(nil) }; return }
+        let r = NSRect(x: p.x + Stage.away - 40, y: p.y - 40, width: 80, height: 80)
+        let w = shield ?? QuietPanel(frame: r, level: .ink)
+        if shield == nil { shield = w; w.ignoresMouseEvents = false }
+        if !w.isVisible || abs(w.frame.midX - r.midX) > 15 || abs(w.frame.midY - r.midY) > 15 { w.setFrame(r, display: false) }
+        if !w.isVisible { w.orderFrontRegardless() }
+    }
     private func turn(_ change: () -> Void) {
         let was = penNear
         change()
         if was != penNear { routePointer() }
+        placeShield()
         guard looking == nil, let at = turns.wake else { return }
         // Looks again by itself, since a pen lying still says nothing.
         let w = DispatchWorkItem { [weak self] in
