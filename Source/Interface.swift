@@ -6,12 +6,14 @@ typealias Local = SwiftUI.State
 // MARK: Materials
 
 enum Tone {
-    static let plate = Color(white: 0.04)
-    static let text = Color(white: 0.92)
-    static let soft = Color(white: 0.77)
-    static let line = Color.white.opacity(0.13)
-    static let lift = Color.white.opacity(0.15)
-    static let faint = Color.white.opacity(0.065)
+    /// The logo's own colours: its tile, the sides of its letter, and its pointer.
+    static let night = Color(.sRGB, red: 0x12 / 255, green: 0x18 / 255, blue: 0x1E / 255), steel = Color(.sRGB, red: 0x3A / 255, green: 0x7F / 255, blue: 0xA0 / 255), sky = Color(.sRGB, red: 0x86 / 255, green: 0xC0 / 255, blue: 0xDA / 255)
+    static let plate = night
+    static let text = Color(.sRGB, red: 0.93, green: 0.95, blue: 0.965)
+    static let soft = Color(.sRGB, red: 0.69, green: 0.77, blue: 0.82)
+    static let line = sky.opacity(0.17)
+    static let lift = steel.opacity(0.5)
+    static let faint = sky.opacity(0.08)
 }
 extension Color { init(_ c: RGB) { self.init(.sRGB, red: c.r, green: c.g, blue: c.b) } }
 
@@ -29,14 +31,14 @@ struct Plate<S: InsettableShape>: ViewModifier {
                 if l.style == .plain { shape.fill(Tone.plate.opacity(l.opacity)) }
                 else {
                     // The darkness stops short of the rim, so the glass keeps its bright edge.
-                    Color.black.opacity(l.opacity).mask(shape.inset(by: 1.5).blur(radius: 0.7)).allowsHitTesting(false)
-                        .glassEffect(l.style == .clear ? Glass.clear : Glass.regular.tint(.black.opacity(0.8)), in: shape)
+                    Tone.night.opacity(l.opacity).mask(shape.inset(by: 1.5).blur(radius: 0.7)).allowsHitTesting(false)
+                        .glassEffect(l.style == .clear ? Glass.clear : Glass.regular.tint(Tone.night.opacity(0.8)), in: shape)
                 }
             }
             .overlay {
                 if l.style == .plain {
                     ZStack {
-                        shape.strokeBorder(Color.white.opacity(0.19), lineWidth: 1)
+                        shape.strokeBorder(Tone.sky.opacity(0.3), lineWidth: 1)
                         shape.inset(by: 1).strokeBorder(Color.white.opacity(0.045), lineWidth: 1)
                     }.allowsHitTesting(false)
                 }
@@ -53,8 +55,8 @@ struct PlateButton: ButtonStyle {
         @Environment(\.isEnabled) private var enabled
         var body: some View {
             c.label.font(.mashi(12)).lineLimit(1).padding(.horizontal, 11).frame(minHeight: 24)
-                .background(Capsule().fill(Color.white.opacity(c.isPressed ? 0.2 : over && enabled ? 0.14 : 0.08)))
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+                .background(Capsule().fill(Tone.sky.opacity(c.isPressed ? 0.3 : over && enabled ? 0.2 : 0.1)))
+                .overlay(Capsule().strokeBorder(Tone.sky.opacity(0.22), lineWidth: 1))
                 .contentShape(Capsule()).opacity(enabled ? 1 : 0.35)
                 .animation(.easeOut(duration: 0.12), value: over).animation(.easeOut(duration: 0.1), value: c.isPressed)
                 .onHover { over = $0 }
@@ -66,7 +68,7 @@ extension View {
     func plateButton() -> some View { buttonStyle(PlateButton()) }
     /// These windows are never focused on purpose, so controls must not look switched off.
     func native() -> some View {
-        environment(\.colorScheme, .dark).environment(\.controlActiveState, .active).tint(Color(white: 0.82))
+        environment(\.colorScheme, .dark).environment(\.controlActiveState, .active).tint(Tone.sky)
     }
 }
 
@@ -276,12 +278,12 @@ struct Choice<T: Hashable>: View {
                 }
                 .buttonStyle(Plainly()).accessibilityAddTraits(on ? .isSelected : [])
                 .background {
-                    if on { RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.white.opacity(0.2)) }
+                    if on { RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Tone.steel.opacity(0.75)) }
                     else if i > 0, options[i - 1].0 != value { Rectangle().fill(Tone.line).frame(width: 1, height: 12).frame(maxWidth: .infinity, alignment: .leading) }
                 }
             }
         }
-        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.white.opacity(0.085)))
+        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Tone.sky.opacity(0.09)))
         .opacity(enabled ? 1 : 0.4).animation(.easeOut(duration: 0.14), value: value)
     }
     private struct Plainly: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.opacity(c.isPressed ? 0.6 : 1) } }

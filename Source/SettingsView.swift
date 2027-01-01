@@ -42,7 +42,7 @@ struct SettingsView: View {
             .overlay(alignment: .bottom) {
                 if tab == .rings || tab == .extras, let t = state.keyNote ?? (state.recording != nil ? "Press the new key. Esc cancels, Delete removes the shortcut." : nil) {
                     Text(t).font(.mashi(11.5)).foregroundStyle(Tone.text).padding(.horizontal, 12).frame(height: 28)
-                        .background(Capsule().fill(Color(white: 0.2))).padding(.bottom, 12)
+                        .background(Capsule().fill(Tone.steel)).padding(.bottom, 12)
                 }
             }
         }
