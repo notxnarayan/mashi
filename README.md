@@ -8,7 +8,7 @@
 </p>
 
 [![Write on any app. Handwritten maths appears on top of an online lesson. Click to watch the 60 second video.](docs/readme/hero.svg)](https://notxnarayan.github.io/mashi/mashi.mp4)
-<p align="center"><a href="https://notxnarayan.github.io/mashi/mashi.mp4">Watch the 60 second video</a> · <a href="#install">Install</a> · <a href="#your-first-two-minutes">How to start</a> · <a href="#is-it-safe">Is it safe?</a> · <a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report or request</a></p>
+<p align="center"><a href="https://youtu.be/Y_xY_jCLNTg">Watch the 60-second video</a> · <a href="https://www.youtube.com/@notxnarayan">YouTube channel</a><br><a href="#install">Install</a> · <a href="#your-first-two-minutes">How to start</a> · <a href="#is-it-safe">Is it safe?</a> · <a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report or request</a></p>
 
 <br>
 
