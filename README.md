@@ -9,8 +9,8 @@
   <a href="https://github.com/notxnarayan/mashi/issues/new/choose">Report or request</a>
 </p>
 
-[![A laptop with handwritten maths on top of an online lesson. Click to watch the 60 second video.](docs/hero.jpg)](https://github.com/notxnarayan/mashi/blob/main/docs/mashi.mp4)
-<p align="center"><sub><a href="https://github.com/notxnarayan/mashi/blob/main/docs/mashi.mp4">Watch the 60 second video</a> (with sound)</sub></p>
+[![A laptop with handwritten maths on top of an online lesson. Click to watch the 60 second video.](docs/hero.jpg)](https://notxnarayan.github.io/mashi/mashi.mp4)
+<p align="center"><sub><a href="https://notxnarayan.github.io/mashi/mashi.mp4">Watch the 60 second video</a> (with sound)</sub></p>
 
 ## What is Mashi?
 
