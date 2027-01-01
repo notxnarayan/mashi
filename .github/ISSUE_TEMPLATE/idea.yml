@@ -1,0 +1,7 @@
+name: I have an idea
+description: Something you wish Mashi could do
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: What would you like to do?, description: Tell us what you are trying to get done and what gets in the way today. }
+    validations: { required: true }

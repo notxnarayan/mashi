@@ -1,0 +1,13 @@
+name: Build
+on:
+  push: { branches: [main], paths: ["Source/**", ".github/workflows/**"] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./Source/build.sh
+      - run: codesign --verify --strict Mashi.app
