@@ -102,7 +102,7 @@ Steps 3 and 4 above are still needed the first time.
 
 ## Windows beta
 
-Mashi for Windows has the same tools as the Mac version, and it has been tested on Windows 11. It is still a beta, so if something goes wrong, please [tell me](https://github.com/notxnarayan/mashi/issues/new/choose).
+Mashi for Windows has the same tools as the Mac version, and it has been tested on Windows 11 with pen tablets. It is still a beta, so if something goes wrong, please [tell me](https://github.com/notxnarayan/mashi/issues/new/choose).
 
 1. **[Download Mashi-Windows.zip](https://github.com/notxnarayan/mashi/releases/download/windows-0.1.1/Mashi-Windows.zip)**, right-click it and choose **Extract All**.
 2. Double-click **Mashi**. Windows will say it protected your PC, because the app is not signed.

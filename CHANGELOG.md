@@ -24,7 +24,7 @@ Added
 - Glass panels that blur what is behind them, where Windows transparency is on
 
 Known limits
-- Not yet tested with a real pen or with more than one screen
+- Not yet tested with a real pen (done since, in 0.1.1) or with more than one screen
 - The app is not signed, so Windows shows a warning the first time
 
 ## 1.7.1
